@@ -25,6 +25,7 @@ trap cleanup EXIT
 e2fsck -fy "${loop}p2" || [ $? -le 1 ]
 resize2fs "${loop}p2"
 mount "${loop}p2" "$root"
+mkdir -p "$root/boot/firmware"
 mount "${loop}p1" "$root/boot/firmware"
 for dir in dev dev/pts proc sys; do mount --bind "/$dir" "$root/$dir"; done
 # Red dentro del chroot, sin tocar el enlace original; y ningún servicio arranca al instalar.
