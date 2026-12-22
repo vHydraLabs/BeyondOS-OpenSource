@@ -1,0 +1,2 @@
+ffmpeg-binaries==1.1.0
+python-magic-standalone==0.4.29

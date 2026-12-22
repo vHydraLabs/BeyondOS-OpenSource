@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="paint0" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#d8e1ec"/><stop offset="100%" stop-color="#8695a6"/></linearGradient>
+<linearGradient id="paint1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#18202b"/><stop offset="100%" stop-color="#607286"/></linearGradient>
+<linearGradient id="paint2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#e8eef6"/><stop offset="100%" stop-color="#a3b2c5"/></linearGradient>
+<linearGradient id="paint3" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#151e2a"/><stop offset="100%" stop-color="#455266"/></linearGradient>
+<linearGradient id="paint4" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a6b4c7"/><stop offset="100%" stop-color="#fff"/></linearGradient>
+<linearGradient id="paint5" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#131d2b"/><stop offset="100%" stop-color="#697c8e"/></linearGradient>
+</defs>
+<circle cx="64" cy="66" r="51" fill="#435063" opacity="0.28"/>
+<circle cx="64" cy="64" r="51" fill="url(#paint0)" opacity="1"/>
+<circle cx="64" cy="64" r="48" fill="url(#paint1)" opacity="1"/>
+<circle cx="64" cy="64" r="45" fill="none" stroke="#000000" stroke-width="1.5" opacity="0.52"/>
+<g transform="rotate(0 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(10 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(20 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(30 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(40 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(50 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(60 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(70 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(80 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(90 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(100 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(110 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(120 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(130 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(140 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(150 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(160 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(170 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(180 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(190 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(200 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(210 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(220 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(230 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(240 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(250 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(260 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(270 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(280 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(290 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(300 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(310 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(320 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(330 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(340 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(350 64 64)">
+<rect x="63" y="20" width="2" height="4" rx="1" fill="#e9f6ff" opacity="0.48"/>
+</g>
+<g transform="rotate(0 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#f4f9ff" opacity="1"/>
+</g>
+<g transform="rotate(30 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#f4f9ff" opacity="1"/>
+</g>
+<g transform="rotate(60 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#f4f9ff" opacity="1"/>
+</g>
+<g transform="rotate(90 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#f4f9ff" opacity="1"/>
+</g>
+<g transform="rotate(120 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#c1cdd9" opacity="1"/>
+</g>
+<g transform="rotate(150 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#c1cdd9" opacity="1"/>
+</g>
+<g transform="rotate(180 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#c1cdd9" opacity="1"/>
+</g>
+<g transform="rotate(210 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#c1cdd9" opacity="1"/>
+</g>
+<g transform="rotate(240 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#c1cdd9" opacity="1"/>
+</g>
+<g transform="rotate(270 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#f4f9ff" opacity="1"/>
+</g>
+<g transform="rotate(300 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#f4f9ff" opacity="1"/>
+</g>
+<g transform="rotate(330 64 64)">
+<rect x="59" y="25" width="10" height="15" rx="2.7" fill="#f4f9ff" opacity="1"/>
+</g>
+<circle cx="64" cy="66" r="27" fill="none" stroke="#0c111d" stroke-width="11" opacity="0.32"/>
+<circle cx="64" cy="64" r="27" fill="none" stroke="url(#paint2)" stroke-width="10" opacity="1"/>
+<circle cx="64" cy="64" r="22" fill="none" stroke="#fffffe" stroke-width="1.5" opacity="0.85"/>
+<circle cx="64" cy="64" r="19" fill="url(#paint3)" opacity="1"/>
+<circle cx="64" cy="64" r="12" fill="none" stroke="url(#paint4)" stroke-width="6" opacity="1"/>
+<circle cx="64" cy="64" r="6" fill="url(#paint5)" opacity="1"/>
+</svg>

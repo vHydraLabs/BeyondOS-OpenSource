@@ -1,0 +1,8 @@
+numpy==2.2.6
+opencv-python-headless==4.10.0.84
+ctranslate2==4.9.3
+sentencepiece==0.2.1
+sacremoses==0.1.1
+subword-nmt==0.3.8
+vosk==0.3.44
+pyobjc-framework-Vision==11.1

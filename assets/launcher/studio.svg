@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="paint0" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffc34e"/><stop offset="100%" stop-color="#ff8d19"/></linearGradient>
+<linearGradient id="paint1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff7565"/><stop offset="100%" stop-color="#fe4873"/></linearGradient>
+<linearGradient id="paint2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e65cef"/><stop offset="100%" stop-color="#c648c0"/></linearGradient>
+<linearGradient id="paint3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a277ff"/><stop offset="100%" stop-color="#7467ff"/></linearGradient>
+<linearGradient id="paint4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#56bfff"/><stop offset="100%" stop-color="#2595ff"/></linearGradient>
+<linearGradient id="paint5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#53dfb6"/><stop offset="100%" stop-color="#3ed4bf"/></linearGradient>
+<linearGradient id="paint6" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#485277"/><stop offset="100%" stop-color="#1e1e4a"/></linearGradient>
+</defs>
+<circle cx="64" cy="64" r="47" fill="#fff" opacity="0.16"/>
+<g transform="rotate(0 64 64)">
+<path d="M32 37Q47 15 75 21L95 56L73 44L36 44Z" fill="url(#paint0)" opacity="1"/>
+</g>
+<g transform="rotate(60 64 64)">
+<path d="M32 37Q47 15 75 21L95 56L73 44L36 44Z" fill="url(#paint1)" opacity="1"/>
+</g>
+<g transform="rotate(120 64 64)">
+<path d="M32 37Q47 15 75 21L95 56L73 44L36 44Z" fill="url(#paint2)" opacity="1"/>
+</g>
+<g transform="rotate(180 64 64)">
+<path d="M32 37Q47 15 75 21L95 56L73 44L36 44Z" fill="url(#paint3)" opacity="1"/>
+</g>
+<g transform="rotate(240 64 64)">
+<path d="M32 37Q47 15 75 21L95 56L73 44L36 44Z" fill="url(#paint4)" opacity="1"/>
+</g>
+<g transform="rotate(300 64 64)">
+<path d="M32 37Q47 15 75 21L95 56L73 44L36 44Z" fill="url(#paint5)" opacity="1"/>
+</g>
+<circle cx="64" cy="64" r="19" fill="url(#paint6)" opacity="1"/>
+<path d="M64 49Q66 62 79 64Q66 66 64 79Q62 66 49 64Q62 62 64 49Z" fill="#fff" opacity="1"/>
+</svg>

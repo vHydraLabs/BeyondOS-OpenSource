@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="paint0" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#51f6ec"/><stop offset="100%" stop-color="#79a1ff"/></linearGradient>
+<linearGradient id="paint1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffa8f6"/><stop offset="100%" stop-color="#c69aff"/></linearGradient>
+<linearGradient id="paint2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fcfeff"/><stop offset="100%" stop-color="#69d8ff"/></linearGradient>
+</defs>
+<g transform="rotate(0 64 64)">
+<path d="M64 67C40 68 15 61 19 40C23 20 49 9 72 16C100 24 103 50 89 68Q80 80 64 86C83 67 83 47 64 43C46 41 40 61 64 67Z" fill="url(#paint0)" opacity="0.96"/>
+</g>
+<g transform="rotate(120 64 64)">
+<path d="M64 67C40 68 15 61 19 40C23 20 49 9 72 16C100 24 103 50 89 68Q80 80 64 86C83 67 83 47 64 43C46 41 40 61 64 67Z" fill="url(#paint1)" opacity="0.96"/>
+</g>
+<g transform="rotate(240 64 64)">
+<path d="M64 67C40 68 15 61 19 40C23 20 49 9 72 16C100 24 103 50 89 68Q80 80 64 86C83 67 83 47 64 43C46 41 40 61 64 67Z" fill="url(#paint2)" opacity="0.96"/>
+</g>
+<path d="M64 34Q68 58 92 64Q68 68 64 93Q59 68 35 64Q59 58 64 34Z" fill="#fff" opacity="1"/>
+</svg>

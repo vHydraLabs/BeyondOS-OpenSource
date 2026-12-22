@@ -1,0 +1,6 @@
+# Qt 6.7 supports Monterey and the Metal scene graph on Intel and Apple silicon.
+PyQt6==6.7.1
+PyQt6-Qt6==6.7.3
+PyQt6-sip==13.13.1
+Pillow==11.3.0
+reportlab==4.4.4

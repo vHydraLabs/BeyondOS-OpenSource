@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="paint0" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffde8c"/><stop offset="100%" stop-color="#ff8790"/></linearGradient>
+<linearGradient id="paint1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffdfef"/><stop offset="50%" stop-color="#ff69c2"/><stop offset="100%" stop-color="#d442a6"/></linearGradient>
+<linearGradient id="paint2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff"/><stop offset="50%" stop-color="#fffbf9"/><stop offset="100%" stop-color="#ffdfed"/></linearGradient>
+</defs>
+<path d="M30 40Q30 17 51 24L98 52Q113 62 98 73L50 102Q30 110 30 91Z" fill="#bf266b" opacity="0.35"/>
+<g transform="rotate(-18 64 64)">
+<path d="M25 41Q25 17 49 24L99 55Q115 62 100 75L48 104Q25 111 25 90Z" fill="url(#paint0)" opacity="0.84"/>
+</g>
+<g transform="rotate(14 64 64)">
+<path d="M29 43Q29 18 51 27L98 53Q115 64 98 76L51 102Q29 111 29 90Z" fill="url(#paint1)" opacity="0.86"/>
+</g>
+<path d="M43 46Q43 32 55 37L94 58Q102 64 94 70L55 91Q43 96 43 82Z" fill="url(#paint2)" opacity="1"/>
+</svg>

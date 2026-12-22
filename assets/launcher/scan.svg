@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="paint0" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#adfef3"/><stop offset="100%" stop-color="#12bda9"/></linearGradient>
+<linearGradient id="paint1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#88ffe6"/><stop offset="50%" stop-color="#fff"/><stop offset="100%" stop-color="#64e8dc"/></linearGradient>
+<linearGradient id="paint2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#007e8e"/><stop offset="100%" stop-color="#003952"/></linearGradient>
+</defs>
+<path d="M44 23H34Q23 23 23 34V44M84 23H94Q105 23 105 34V44M23 84V94Q23 105 34 105H44M84 105H94Q105 105 105 94V84" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+<rect x="33" y="34" width="62" height="60" rx="15" fill="url(#paint0)" opacity="0.35"/>
+<circle cx="64" cy="64" r="22" fill="url(#paint1)" opacity="1"/>
+<circle cx="64" cy="64" r="14" fill="url(#paint2)" opacity="1"/>
+<circle cx="59" cy="58" r="4" fill="#fff" opacity="1"/>
+<rect x="16" y="60" width="96" height="7" rx="3.5" fill="#5affe2" opacity="0.76"/>
+<rect x="16" y="62" width="96" height="3" rx="1.5" fill="#e5fff5" opacity="1"/>
+</svg>

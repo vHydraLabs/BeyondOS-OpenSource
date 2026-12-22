@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>BeyondOS · Acceso</title>
+  <link rel="stylesheet" href="/beyond.css">
+  <script defer src="/login.js"></script>
+</head>
+<body class="login">
+  <main>
+    <h1>BeyondOS</h1>
+    <p>Escribe la clave temporal que aparece en el equipo donde iniciaste BeyondOS.</p>
+    <form action="/session" method="post">
+      <label for="password">Clave de acceso</label>
+      <input id="password" name="password" type="password" required maxlength="96"
+             autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p hidden id="error" role="alert">Clave incorrecta. Vuelve a intentarlo.</p>
+      <button type="submit">Entrar</button>
+    </form>
+    <small>Vista de prueba compartida. Evita introducir datos personales o vincular tus cuentas.</small>
+  </main>
+</body>
+</html>

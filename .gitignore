@@ -1,0 +1,27 @@
+# Sistema y cachés
+.DS_Store
+__pycache__/
+*.pyc
+*.qmlc
+*.jsc
+# Entornos y builds
+.venv*/
+venv/
+build/
+node_modules/
+# Sesiones, claves, tokens y datos personales
+.env*
+*.pem
+*.key
+*.session
+*.db
+*.sqlite*
+*.json
+*.zip
+*.log
+*.onnx
+models/
+.claude/settings.local.json
+# Capturas de movimiento (pesadas; se regeneran con tools/motion_capture.py)
+docs/motion/antes/
+docs/motion/despues/

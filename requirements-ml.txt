@@ -1,0 +1,7 @@
+onnxruntime==1.20.1
+opencv-python-headless==4.10.0.84
+ctranslate2==4.5.0
+sentencepiece==0.2.0
+sacremoses==0.1.1
+subword-nmt==0.3.8
+vosk==0.3.45

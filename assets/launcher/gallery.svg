@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="paint0" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff6c39"/><stop offset="100%" stop-color="#ff3f6d"/></linearGradient>
+<linearGradient id="paint1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffa200"/><stop offset="100%" stop-color="#fff28a"/></linearGradient>
+<linearGradient id="paint2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#96d500"/><stop offset="100%" stop-color="#ffec41"/></linearGradient>
+<linearGradient id="paint3" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#14c889"/><stop offset="100%" stop-color="#73e539"/></linearGradient>
+<linearGradient id="paint4" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2fc8f5"/><stop offset="100%" stop-color="#1ec5b4"/></linearGradient>
+<linearGradient id="paint5" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4b84ff"/><stop offset="100%" stop-color="#5cb3fd"/></linearGradient>
+<linearGradient id="paint6" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#a15bfe"/><stop offset="100%" stop-color="#6b58ea"/></linearGradient>
+<linearGradient id="paint7" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ff52a2"/><stop offset="100%" stop-color="#ec3dc2"/></linearGradient>
+</defs>
+<g transform="rotate(0 64 64)">
+<path d="M64 67C50 53 41 39 47 24C53 8 75 8 81 24C87 39 78 53 64 67Z" fill="url(#paint0)" opacity="0.76"/>
+</g>
+<g transform="rotate(45 64 64)">
+<path d="M64 67C50 53 41 39 47 24C53 8 75 8 81 24C87 39 78 53 64 67Z" fill="url(#paint1)" opacity="0.76"/>
+</g>
+<g transform="rotate(90 64 64)">
+<path d="M64 67C50 53 41 39 47 24C53 8 75 8 81 24C87 39 78 53 64 67Z" fill="url(#paint2)" opacity="0.76"/>
+</g>
+<g transform="rotate(135 64 64)">
+<path d="M64 67C50 53 41 39 47 24C53 8 75 8 81 24C87 39 78 53 64 67Z" fill="url(#paint3)" opacity="0.76"/>
+</g>
+<g transform="rotate(180 64 64)">
+<path d="M64 67C50 53 41 39 47 24C53 8 75 8 81 24C87 39 78 53 64 67Z" fill="url(#paint4)" opacity="0.76"/>
+</g>
+<g transform="rotate(225 64 64)">
+<path d="M64 67C50 53 41 39 47 24C53 8 75 8 81 24C87 39 78 53 64 67Z" fill="url(#paint5)" opacity="0.76"/>
+</g>
+<g transform="rotate(270 64 64)">
+<path d="M64 67C50 53 41 39 47 24C53 8 75 8 81 24C87 39 78 53 64 67Z" fill="url(#paint6)" opacity="0.76"/>
+</g>
+<g transform="rotate(315 64 64)">
+<path d="M64 67C50 53 41 39 47 24C53 8 75 8 81 24C87 39 78 53 64 67Z" fill="url(#paint7)" opacity="0.76"/>
+</g>
+<circle cx="64" cy="64" r="12" fill="#fff" opacity="0.78"/>
+<circle cx="64" cy="64" r="7" fill="white" opacity="1"/>
+</svg>
