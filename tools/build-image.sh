@@ -35,8 +35,12 @@ printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"; chmod +x "$root/u
 mkdir "$root/root/beyondos"
 git -c safe.directory="$src" -C "$src" archive HEAD | tar -x -C "$root/root/beyondos"
 chroot "$root" env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 bash /root/beyondos/install.sh
-test -e "$root/etc/systemd/system/multi-user.target.wants/beyondos.service"
-test -x "$root/usr/bin/firefox"
+# Comprobaciones desde dentro: los enlaces absolutos no se resuelven desde fuera.
+chroot "$root" test -e /etc/systemd/system/multi-user.target.wants/beyondos.service
+chroot "$root" test -x /usr/bin/firefox
+version=$(chroot "$root" dpkg-query -W -f='${Version}' firefox)
+echo "Firefox $version"
+[[ $version != *snap* ]]
 chroot "$root" apt-get clean
 rm -rf "$root/root/beyondos" "$root/usr/sbin/policy-rc.d" "$root/var/lib/apt/lists"/*
 mv "$root/etc/resolv.conf.orig" "$root/etc/resolv.conf"
