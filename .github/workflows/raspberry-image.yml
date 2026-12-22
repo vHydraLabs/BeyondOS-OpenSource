@@ -1,0 +1,21 @@
+name: Imagen Raspberry Pi
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Liberar espacio
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache && df -h .
+      - name: Construir imagen
+        run: sudo bash tools/build-image.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beyondos-rpi-arm64
+          path: out/beyondos-rpi-arm64.img.xz*
+          compression-level: 0
+          retention-days: 14
