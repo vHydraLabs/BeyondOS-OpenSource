@@ -7,7 +7,8 @@ Item {
     required property var shell
     property var installed: []
     Component.onCompleted: backend.refreshApps()
-    Connections { target: backend; function onAppsReady(items) { home.installed = items } }
+    Connections { target: backend; function onAppsReady(items) { home.programs = items; home.installed = items.filter(a => !a.native) } }
+    property var programs: []
     property var folder: null
     property var lastFolder: null
     property point folderOrigin
@@ -46,7 +47,7 @@ Item {
         else return
         Theme.configure({slots: cells})
     }
-    readonly property real progress: shell.presentation ? Math.max(0, Math.min(1,shell.presentation.progress)) : 0
+    readonly property real progress: shell.presentation && !shell.desktopMode ? Math.max(0, Math.min(1,shell.presentation.progress)) : 0
     // The analog icon needs seconds only while the desktop is actually on screen.
     property date now: new Date()
     readonly property bool ticking: visible && atHome && !shell.sleeping && !shell.panel && shell.cc < 0.02

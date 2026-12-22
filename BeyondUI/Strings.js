@@ -1,6 +1,11 @@
 .pragma library
 // Spanish is the source language. Each entry: [english, portuguese, french, german].
 var table = {
+"Pulsa Enter para entrar":["Press Enter to sign in","Pressione Enter para entrar","Appuyez sur Entrée pour entrer","Zum Anmelden Enter drücken"],
+"Sin programas de Linux":["No Linux programs","Sem programas do Linux","Aucun programme Linux","Keine Linux-Programme"],
+"Fijar en la barra":["Pin to taskbar","Fixar na barra","Épingler à la barre","An Taskleiste anheften"],
+"Desfijar de la barra":["Unpin from taskbar","Desafixar da barra","Détacher de la barre","Von Taskleiste lösen"],
+"Cerrar ventana":["Close window","Fechar janela","Fermer la fenêtre","Fenster schließen"],
 "Desenfoque":["Blur","Desfoque","Flou","Unschärfe"],
 "Fuente":["Font","Fonte","Police","Schriftart"],
 "COLECCIONES":["COLLECTIONS","COLEÇÕES","COLLECTIONS","SAMMLUNGEN"],

@@ -14,6 +14,14 @@ apt-get install -y python3-pyqt6 python3-pyqt6.qtquick qml6-module-qtquick \
   gstreamer1.0-plugins-good gstreamer1.0-libav gstreamer1.0-pulseaudio ca-certificates epiphany-browser \
   python3-venv python3-pil python3-numpy python3-reportlab python3-cryptography libspa-0.2-bluetooth \
   ffmpeg tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng pulseaudio-utils libmagic1t64 kdeconnect
+# Programas de Linux para la vista de PC. Firefox sale del repositorio de Mozilla (el de Ubuntu es un snap).
+install -d /etc/apt/keyrings
+curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/packages.mozilla.org.asc
+echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" > /etc/apt/sources.list.d/mozilla.list
+printf 'Package: firefox*\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' > /etc/apt/preferences.d/mozilla
+apt-get update
+apt-get install -y --no-install-recommends --allow-downgrades firefox pcmanfm mousepad foot gnome-calculator
+rm -f /usr/share/applications/footclient.desktop /usr/share/applications/foot-server.desktop
 python3 -m venv --system-site-packages /opt/beyond-env
 /opt/beyond-env/bin/python -m pip install --no-cache-dir -r requirements-ml.txt -r requirements-whatsapp.txt
 /opt/beyond-env/bin/python -c 'from neonize import NewClient; import segno'
@@ -32,8 +40,8 @@ for group in video input render netdev audio bluetooth; do
 done
 install -d /opt/beyondos
 install -d -o beyondos -g beyondos /home/beyondos/{Documents,Downloads,Music,Pictures,Videos}
-cp -r assets BeyondUI apps /opt/beyondos/
-chmod -R a+rX /opt/beyondos/{assets,BeyondUI,apps}
+cp -r assets BeyondUI apps desktop /opt/beyondos/
+chmod -R a+rX /opt/beyondos/{assets,BeyondUI,apps,desktop}
 install -m 644 *.py *.qml wallpaper.jpg /opt/beyondos/
 sh bake.sh /opt/beyondos
 if [ -d /opt/aurora ] && [ ! -L /opt/aurora ]; then

@@ -221,8 +221,6 @@ class Backend(QObject):
                 str(Path.home() / ".local/share/flatpak/exports/share/applications")]
         for d in dirs:
             for path in glob.glob(d + "/*.desktop"):
-                if Path(path).stem.lower() in NATIVE_EQUIVALENTS:
-                    continue
                 cp = configparser.ConfigParser(interpolation=None, strict=False)
                 try:
                     cp.read(path, encoding="utf-8")
@@ -232,7 +230,9 @@ class Backend(QObject):
                 hidden = any(e.get(k, "false") == "true" for k in ("NoDisplay", "Hidden", "Terminal"))
                 if hidden or e.get("Type") != "Application" or not e.get("Exec"):
                     continue
+                key = Path(path).stem
                 found[os.path.basename(path)] = {
+                    "id": key, "native": key.lower() in NATIVE_EQUIVALENTS,
                     "name": e.get("Name[es]", e.get("Name", "App")),
                     "game": "Game" in e.get("Categories", "").split(";"),
                     "icon": e.get("Icon", ""), "exec": e["Exec"]}
@@ -654,6 +654,9 @@ def main():
     icons = Icons()
     engine.addImageProvider("icon", icons)
     engine.addImageProvider("tiles", Tiles())
+    # --desktop (o BEYOND_MODE=desktop) abre ya con tamaño de PC.
+    form = "desktop" if "--desktop" in sys.argv else os.environ.get("BEYOND_MODE", "")
+    engine.rootContext().setContextProperty("formFactor", form)
     engine.rootContext().setContextProperty("backend", backend)
     engine.rootContext().setContextProperty("links", backend.links)
     engine.rootContext().setContextProperty("library", library)
@@ -682,7 +685,14 @@ def main():
         engine.load(QUrl.fromLocalFile(str(root)))
         if not engine.rootObjects():
             app.exit(1)
-        elif profiling:
+            return
+        if not preview:
+            # La ventana sigue a la pantalla: al agrandarla pasa de teléfono a PC.
+            screen = app.primaryScreen()
+            window = next(item for item in app.allWindows() if isinstance(item, QQuickWindow))
+            screen.geometryChanged.connect(window.setGeometry)
+            window.setGeometry(screen.geometry())
+        if profiling:
             from profile_qml import benchmark
             window = next(item for item in app.allWindows() if isinstance(item, QQuickWindow))
             QTimer.singleShot(550, lambda: benchmark(app, window, engine))

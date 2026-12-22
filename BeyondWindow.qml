@@ -2,11 +2,30 @@ import QtQuick
 import QtQuick.Window
 import "BeyondUI"
 import "apps/Catalog.js" as Catalog
+import "desktop"
 
 Window {
     id: win
-    width: 420; height: 860
+    // Un solo BeyondOS: con ventana de tamaño teléfono es móvil; con tamaño de PC es escritorio.
+    readonly property bool desktopMode: width >= 900 && height >= 500 && width > height
+    // --desktop solo cambia el tamaño inicial.
+    readonly property bool startWide: typeof formFactor === "string" && formFactor === "desktop"
+    onDesktopModeChanged: {
+        dismissFlyouts()
+        switchRun.stop(); switchX = 0; switchPeek = -1; backPull = 0; dragging = false
+        current = -1
+        presentation = null
+        // En PC no hay apps de móvil: se cierran; quedan Ajustes y los programas de Linux.
+        if (desktopMode)
+            for (let i = running.count - 1; i >= 0; --i)
+                if (!allowed(running.get(i).appKey) && !running.get(i).client) running.remove(i)
+    }
+    function allowed(key) { return !desktopMode || key === "settings" }
+    width: startWide ? 1280 : 420; height: startWide ? 800 : 860
     minimumWidth: 320; minimumHeight: 420
+    readonly property size clientSize: desktopMode && desktopStage.item ? desktopStage.item.clientSize : Qt.size(width, height - 66)
+    readonly property alias scene: scene
+    function dismissFlyouts() { panel = ""; wifiOpen = false; openCC(false) }
     visible: true
     color: Theme.background
     title: "BeyondOS"
@@ -42,7 +61,7 @@ Window {
             const next = commit
             commit = -1
             if (next >= 0 && next < running.count) {
-                const frame = frames.itemAt(next)
+                const frame = currentPage.itemAt(next)
                 if (frame) frame.land()
                 win.current = next
                 win.presentation = frame
@@ -116,9 +135,9 @@ Window {
     readonly property alias clock: timekeeper
     readonly property alias desktop: launcher
     readonly property alias tasks: running
-    readonly property alias currentPage: frames
+    readonly property var currentPage: desktopMode && desktopStage.item ? desktopStage.item.frames : frames
     readonly property string currentKey: current >= 0 && current < running.count ? running.get(current).appKey : ""
-    readonly property var input: activeFocusItem && activeFocusItem.enabled && activeFocusItem.visible && !activeFocusItem.readOnly && typeof activeFocusItem.insert === "function" && typeof activeFocusItem.remove === "function" && !locked && !sleeping && cc < 0.01 ? activeFocusItem : null
+    readonly property var input: !desktopMode && activeFocusItem && activeFocusItem.enabled && activeFocusItem.visible && !activeFocusItem.readOnly && typeof activeFocusItem.insert === "function" && typeof activeFocusItem.remove === "function" && !locked && !sleeping && cc < 0.01 ? activeFocusItem : null
 
     FontLoader { source: "assets/fonts/PlusJakartaSans-Regular.ttf" }
     FontLoader { source: "assets/fonts/PlusJakartaSans-Light.ttf" }
@@ -176,7 +195,7 @@ Window {
     }
     function remember() {
         if (captureTask || locked || panel || sleeping || wifiOpen || input || cc || currentKey === "settings") return
-        const frame = current >= 0 ? frames.itemAt(current) : null
+        const frame = current >= 0 ? currentPage.itemAt(current) : null
         const video = frame && frame.view && frame.view.mindVideo
         if (video) {
             captureTask = jobs.submit("rememberVideo", {path:video})
@@ -260,11 +279,17 @@ Window {
     // Asleep: only a double tap wakes the screen. Dimmed or awake: any touch counts as activity.
     property double lastTap: 0
     function touch() {
-        if (idle !== 2) { wake(); return }
+        if (idle !== 2 || desktopMode) { wake(); return }
         const now = Date.now()
         if (now - lastTap < 450) { lastTap = 0; wake() } else lastTap = now
     }
     function home() {
+        if (desktopMode) {
+            const minimize = !panel && !wifiOpen && !cc
+            dismissFlyouts()
+            if (minimize && desktopStage.item) desktopStage.item.minimizeCurrent()
+            return
+        }
         if (current < 0 && !panel && !launcher.folder && !launcher.editing && !cc && !wifiOpen) launcher.go(0)
         panel = ""
         if (current >= 0 && !dragging && presentation && presentation.progress >= 0.999)
@@ -312,7 +337,8 @@ Window {
         scene.forceActiveFocus()
         const from = panel === "" ? Qt.point(width / 2, height / 2) : null
         current = index
-        const frame = frames.itemAt(index)
+        const frame = currentPage.itemAt(index)
+        if (frame && desktopMode) frame.present()
         if (frame) {
             presentation = frame
             frame.focusApp()
@@ -321,7 +347,7 @@ Window {
     }
     function openApp(key, point, payload, iconSide) {
         const app = Catalog.find(key)
-        if (!app) return
+        if (!app || !allowed(key)) return
         if ((key === "files" && !library.allowed("files")) || (key === "gallery" && !library.allowed("photos"))) {
             if (!locked) notify("Activá el acceso en Ajustes → Permisos.")
             return
@@ -342,13 +368,13 @@ Window {
                 running.setProperty(i, "iconSide", iconSide || 0)
             }
             activate(i)
-            if (payload) frames.itemAt(i).deliver(payload)
+            if (payload) currentPage.itemAt(i).deliver(payload)
             return
         }
         running.append({appKey: key, title: app.name, fileName: app.file,
                         fromX: from.x, fromY: from.y, iconSide: iconSide || 0, client: null})
         activate(running.count - 1)
-        if (payload) frames.itemAt(current).deliver(payload)
+        if (payload) currentPage.itemAt(current).deliver(payload)
     }
     function launchExternal(app, point) {
         origin = point
@@ -365,6 +391,13 @@ Window {
     }
     function forget(index) {
         if (index < 0 || index >= running.count) return
+        if (desktopMode) {
+            if (index === current) { current = -1; presentation = null }
+            else if (current > index) --current
+            running.remove(index)
+            desktopStage.item.focusTop()
+            return
+        }
         if (index === current && panel === "tasks") { current = -1; presentation = null }
         else if (index === current) home()
         else if (current > index) --current
@@ -373,7 +406,7 @@ Window {
     function closeApp(index) {
         const app = running.get(index)
         if (app.client) {
-            const frame = frames.itemAt(index)
+            const frame = currentPage.itemAt(index)
             if (frame) frame.requestClose()
         }
         else forget(index)
@@ -493,9 +526,9 @@ Window {
     Timer { interval: 1800000; running: !win.sleeping; repeat: true; triggeredOnStart: true; onTriggered: win.weather(win.wx.query || "") }
     Timer { interval: 30000; running: !win.sleeping; repeat: true; triggeredOnStart: true; onTriggered: { backend.refreshBattery(); backend.refreshStatus() } }
     Timer {
-        id: dim; interval: 45000; running: true
+        id: dim; interval: win.desktopMode ? 300000 : 45000; running: true
         onTriggered: {
-            const frame = win.current >= 0 ? frames.itemAt(win.current) : null
+            const frame = win.current >= 0 ? currentPage.itemAt(win.current) : null
             if ((!win.locked && (win.currentKey === "camera" || (frame && frame.view && frame.view.keepAwake)))
                     || timekeeper.ringing) { restart(); return }
             win.idle = 1; backend.brightness(0.1); off.start()
@@ -531,7 +564,7 @@ Window {
             anchors.fill: parent
             shell: win
             // Hidden while locked (only wallpaper + blur show under the sliding lock sheet); appears on unlock with its arrival animation.
-            visible: !win.locked
+            visible: !win.locked && !win.desktopMode
             clockReveal: lockScreen.locked ? 0 : lockScreen.flyActive ? lockScreen.handoff : 1
         }
         // Mientras se arrastra atrás o de lado, el inicio asoma detrás de la app.
@@ -560,7 +593,7 @@ Window {
 
         Repeater {
             id: frames
-            model: running
+            model: win.desktopMode ? null : running
             delegate: Item {
                 id: frame
                 required property int index
@@ -739,10 +772,24 @@ Window {
                 }
             }
         }
+        Loader {
+            id: desktopStage
+            anchors.fill: parent
+            active: win.desktopMode
+            visible: !win.locked
+            sourceComponent: DesktopStage { shell: win }
+        }
+    }
+    Loader {
+        anchors.fill: parent
+        active: win.desktopMode && !!desktopStage.item
+        visible: !win.locked
+        sourceComponent: DesktopShell { shell: win; stage: desktopStage.item }
     }
 
     Item {
         id: statusBar
+        visible: !win.desktopMode
         enabled: !win.panel && !win.locked
         width: parent.width; height: 36
         Label {
@@ -812,32 +859,33 @@ Window {
     NetworkPanel {
         id: networks
         shell: win
-        width: parent.width
-        height: parent.height - 66 - (win.wifiOpen ? keys.inset : 0)
+        width: win.desktopMode ? 400 : parent.width
+        height: win.desktopMode ? parent.height - 84 : parent.height - 66 - (win.wifiOpen ? keys.inset : 0)
         // Animate the open/closed state, not the position: resizing the window must never slide the panel.
         property real openness: win.wifiOpen ? 1 : 0
         Behavior on openness { NumberAnimation { duration: Motion.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-        y: 36; x: parent.width * (1 - openness)
+        y: win.desktopMode ? 0 : 36
+        x: win.desktopMode ? parent.width - (width + 12) * openness : parent.width * (1 - openness)
         visible: openness > 0.001
         scale: 0.9 + 0.1 * openness
         transformOrigin: Item.Right
     }
-    ControlCenter { anchors.fill: parent; scene: scene; shell: win }
+    ControlCenter { anchors.fill: parent; scene: scene; shell: win; visible: !win.desktopMode && win.cc > 0.01 }
     PanelHost {
         anchors.fill: parent; anchors.topMargin: 36; anchors.bottomMargin: 30
-        open: win.panel === "tasks"; motion: "none"
+        open: !win.desktopMode && win.panel === "tasks"; motion: "none"
         sourceComponent: TaskSwitcher { shell: win }
     }
     PanelHost {
         anchors.fill: parent; anchors.topMargin: 36; anchors.bottomMargin: 30 + keys.inset
-        open: win.panel === "notices"; motion: "drop"
+        open: !win.desktopMode && win.panel === "notices"; motion: "drop"
         sourceComponent: NoticeCenter { shell: win }
     }
     PanelHost {
         id: finderHost
         anchors.fill: parent
         property bool drawer: false
-        open: win.panel === "search" || win.panel === "drawer"
+        open: !win.desktopMode && (win.panel === "search" || win.panel === "drawer")
         onOpenChanged: if (open) drawer = win.panel === "drawer"
         motion: drawer ? "sheet" : "drop"
         sourceComponent: HomeSearch { drawer: finderHost.drawer; shell: win; desktop: launcher; desktopScene: scene; inset: keys.inset }
@@ -846,7 +894,7 @@ Window {
     Item {
         id: backEdge
         y: 36; width: 18; height: parent.height - 66
-        enabled: win.current >= 0 && !win.locked && !win.panel && !win.cc && !win.wifiOpen && !win.sleeping
+        enabled: !win.desktopMode && win.current >= 0 && !win.locked && !win.panel && !win.cc && !win.wifiOpen && !win.sleeping
         property var sheetTarget: null
         DragHandler {
             id: backDrag
@@ -855,7 +903,7 @@ Window {
             property real speed: 0
             property real amount: 0
             onActiveChanged: {
-                const frame = win.current >= 0 ? frames.itemAt(win.current) : null
+                const frame = win.current >= 0 ? currentPage.itemAt(win.current) : null
                 const view = frame ? frame.view : null
                 if (active) {
                     backRun.stop(); speed = 0; amount = 0
@@ -947,6 +995,7 @@ Window {
 
     Item {
         anchors.bottom: parent.bottom; width: parent.width; height: 30
+        visible: !win.desktopMode
         Rectangle { anchors.centerIn: parent; width: 134; height: 5; radius: 3; color: win.input && Theme.light ? "#111111" : "white" }
         DragHandler {
             target: null
@@ -1008,7 +1057,7 @@ Window {
     NowPlaying {
         player: music
         anchors { top: parent.top; topMargin: 5; horizontalCenter: parent.horizontalCenter }
-        visible: !win.panel && music.hasSession && !win.locked && win.cc < 0.1 && win.current < 0 && !win.wifiOpen && !win.note && !win.messageVisible
+        visible: !win.desktopMode && !win.panel && music.hasSession && !win.locked && win.cc < 0.1 && win.current < 0 && !win.wifiOpen && !win.note && !win.messageVisible
         compact: true
         canDismiss: true
         width: parent.width - 96
@@ -1058,7 +1107,7 @@ Window {
     }
     DragHandler {
         minimumPointCount: 3; maximumPointCount: 3
-        enabled: !win.locked && !win.cc && !win.wifiOpen && !win.panel
+        enabled: !win.desktopMode && !win.locked && !win.cc && !win.wifiOpen && !win.panel
         target: null
         property bool captured: false
         onActiveChanged: if (active) captured = false
@@ -1094,6 +1143,14 @@ Window {
         opacity: Math.max([0, 0.6, win.aod ? 0 : 1][win.idle], win.sys.hasLight ? 0 : (1 - win.sys.light) * 0.72)
         Behavior on opacity { NumberAnimation { duration: 300 } }
     }
+    // Con ratón y teclado, moverlos o escribir cuenta como actividad.
+    HoverHandler { enabled: win.desktopMode && win.idle < 2; onPointChanged: win.wake() }
+    Connections {
+        target: win.desktopMode ? win.activeFocusItem : null
+        ignoreUnknownSignals: true
+        function onTextChanged() { win.wake() }
+    }
+    Shortcut { sequences: ["Return", "Enter", "Space"]; enabled: win.desktopMode && win.locked && !lockScreen.entering && !boot.visible; onActivated: { win.wake(); lockScreen.request("", Qt.point(0, 0)) } }
     PointHandler {
         onActiveChanged: {
             if (!active) return
@@ -1205,7 +1262,7 @@ Window {
             anchors.centerIn: parent; spacing: 18
             opacity: Math.max(0, departure.close * 3 - 2)
             scale: 0.7 + 0.3 * departure.close
-            Image { source: "assets/boot-logo.png"; width: 130; height: 130; smooth: true; mipmap: true; anchors.horizontalCenter: parent.horizontalCenter }
+            BeyondLogo { size: 130; anchors.horizontalCenter: parent.horizontalCenter }
             Label { id: departText; anchors.horizontalCenter: parent.horizontalCenter; color: "white"; font.pixelSize: 16 }
         }
         SequentialAnimation {

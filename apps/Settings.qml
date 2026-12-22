@@ -4,15 +4,20 @@ import "../BeyondUI"
 AppPage {
     id: settings
     property int tab: 0
-    backdropBleed: details.opened ? 36 : 0   // About draws its picture under the status bar
-    title: [Theme.tr("Ajustes"), Theme.tr("Personalización"), Theme.tr("Privacidad")][tab]
+    // En PC: lista a la izquierda y el detalle a la derecha, en vez de páginas apiladas.
+    readonly property bool wide: Theme.shell.desktopMode && width >= 700
+    readonly property real side: wide ? 380 : 0
+    function closePanes() { panel.dismiss(); animations.dismiss(); details.dismiss() }
+    onWideChanged: { closePanes(); tab = 0; if (wide) Qt.callLater(section, "display", "Pantalla y brillo") }
+    backdropBleed: !wide && details.opened ? 36 : 0   // About draws its picture under the status bar
+    title: [Theme.tr("Ajustes"), Theme.tr("Personalización"), Theme.tr("Privacidad")][wide ? 0 : tab]
     action: "info"
-    compact: tab !== 0
+    compact: !wide && tab !== 0
     accent: Theme.options.autoAccent ? Theme.accent : "#9bcfff"
-    offset: tab === 0 ? scroll.contentY : tab === 1 ? appearance.contentY : privacy.contentY
+    offset: wide ? 0 : tab === 0 ? scroll.contentY : tab === 1 ? appearance.contentY : privacy.contentY
     property var sys: Theme.shell.sys
     property var info: ({model:"BeyondOS", os:"", qt:"", total:0, ram:0, disk:0, space:0})
-    Component.onCompleted: backend.refreshUsage()
+    Component.onCompleted: { backend.refreshUsage(); if (wide) Qt.callLater(section, "display", "Pantalla y brillo") }
     Connections { target: backend; function onUsageReady(data) { settings.info = data } }
     readonly property string query: Theme.fold(search.text)
     onForegroundChanged: if (foreground) backend.refreshStatus()
@@ -29,6 +34,7 @@ AppPage {
 
     function section(key, name) {
         settings.forceActiveFocus()
+        if (wide) { closePanes(); tab = 0 }
         if (key === "motion") { animations.show(); return }
         panel.section = key
         panel.title = name
@@ -48,17 +54,17 @@ AppPage {
         id: search
         source: searchBand.available && !Theme.light && scroll.contentY > scroll.originY + 16 ? searchBand : null
         sampleArea: Qt.vector4d(0,0,1,1)
-        visible: settings.tab === 0
-        x: 17; width: parent.width - 34; height: 46
+        visible: settings.wide || settings.tab === 0
+        x: 17; width: (settings.wide ? settings.side : parent.width) - 34; height: 46
         hint: Theme.tr("Buscar en Ajustes"); symbol: "magnifying-glass"
         onAccepted: settings.forceActiveFocus()
         onTextChanged: scroll.contentY = 0
     }
     ElasticView {
         id: scroll
-        anchors { fill: parent; topMargin: 62 }
+        anchors { fill: parent; topMargin: 62; rightMargin: settings.wide ? settings.width - settings.side : 0 }
         bottomMargin: 0
-        visible: settings.tab === 0
+        visible: settings.wide || settings.tab === 0
         contentHeight: sections.implicitHeight + 24
         Column {
             id: sections
@@ -79,6 +85,7 @@ AppPage {
                     title: Theme.tr("Conexión entre dispositivos"); symbol: "devices"; ink: "#4ed79f"
                     terms: "compartir archivos sincronizar conectar"
                     onClicked: Theme.shell.openApp("connect")
+                    visible: !Theme.shell.desktopMode && (!settings.query || Theme.fold(title + " " + terms).includes(settings.query))
                 }
             }
             GroupCard {
@@ -86,13 +93,13 @@ AppPage {
                 Option {
                     title: Theme.tr("Pantalla de inicio, bloqueo y estilo"); ink: "#ff985d"; symbol: "device-mobile"
                     terms: "personalización reloj iconos carpetas widgets temas fondo color AOD"
-                    onClicked: { settings.forceActiveFocus(); settings.tab = 1 }
+                    onClicked: { settings.forceActiveFocus(); if (settings.wide) settings.closePanes(); settings.tab = 1 }
                 }
                 Option {
                     title: Theme.tr("Animaciones"); ink: "#b58cff"; symbol: "sparkle"
                     value: Motion.version
                     terms: "movimiento motion efectos estilo intensidad velocidad calidad fps"
-                    onClicked: { settings.forceActiveFocus(); animations.show() }
+                    onClicked: { settings.forceActiveFocus(); if (settings.wide) { settings.closePanes(); settings.tab = 0 } animations.show() }
                 }
                 Option {
                     title: Theme.tr("Pantalla y brillo"); ink: "#ffcf57"; symbol: "sun"
@@ -120,7 +127,7 @@ AppPage {
                 Option {
                     title: Theme.tr("Seguridad y privacidad"); ink: "#42d2c6"; symbol: "shield-check"
                     terms: "huella biometría pin contraseña bloqueo IA transparencia"
-                    onClicked: { settings.forceActiveFocus(); settings.tab = 2 }
+                    onClicked: { settings.forceActiveFocus(); if (settings.wide) settings.closePanes(); settings.tab = 2 }
                 }
                 Option {
                     title: Theme.tr("Batería y rendimiento"); ink: "#64d779"; symbol: "battery-charging"
@@ -144,7 +151,7 @@ AppPage {
                 Option {
                     title: Theme.tr("Acerca de BeyondOS"); ink: "#62aeff"; symbol: "info"
                     terms: "sistema información versión"
-                    onClicked: details.show()
+                    onClicked: { if (settings.wide) { settings.closePanes(); settings.tab = 0 } details.show() }
                 }
             }
             Paragraph {
@@ -156,22 +163,22 @@ AppPage {
     }
     Appearance {
         id: appearance
-        anchors.fill: parent
+        anchors { fill: parent; leftMargin: settings.side }
         visible: settings.tab === 1
         onRestore: restoreSheet.show()
     }
     Privacy {
         id: privacy
-        anchors.fill: parent
+        anchors { fill: parent; leftMargin: settings.side }
         visible: settings.tab === 2
         onEditPin: pinSheet.show()
         onPermissions: settings.section("access", "Permisos")
         onTransparency: Theme.shell.openApp("mind", null, {tab:3})
     }
     sheets: [
-    SettingsPanel { id: panel; page: settings },
-    AnimationSettings { id: animations; page: settings },
-    AboutPhone { id: details; page: settings; info: settings.info },
+    SettingsPanel { id: panel; page: settings; pane: settings.wide; anchors.leftMargin: settings.side },
+    AnimationSettings { id: animations; page: settings; pane: settings.wide; anchors.leftMargin: settings.side },
+    AboutPhone { id: details; page: settings; info: settings.info; pane: settings.wide; anchors.leftMargin: settings.side },
     GlassSheet {
         id: restoreSheet
         page: settings; title: Theme.tr("Restaurar aspecto"); sheetHeight: 540

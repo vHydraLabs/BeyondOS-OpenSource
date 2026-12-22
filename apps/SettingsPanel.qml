@@ -164,7 +164,7 @@ GlassSheet {
                         subtitle: panel.page.info.space.toFixed(1) + Theme.tr(" GiB de ") + (panel.page.info.capacity || 0).toFixed(1) + Theme.tr(" GiB")
                         interactive: false; trailing: ""
                     }
-                    ActionRow { title: Theme.tr("Explorar archivos"); symbol: "folder"; onClicked: Theme.shell.openApp("files") }
+                    ActionRow { visible: !Theme.shell.desktopMode; title: Theme.tr("Explorar archivos"); symbol: "folder"; onClicked: Theme.shell.openApp("files") }
                 }
             }
             Column {

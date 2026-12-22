@@ -268,7 +268,7 @@ Item {
                 required property string modelData
                 readonly property var def: lock.widgetDefs[modelData]
                 readonly property int slots: lock.widgets.length + (lock.widgetEditing && lock.missingWidgets.length ? 1 : 0)
-                visible: !lock.editing
+                visible: !lock.editing && !lock.shell.desktopMode
                 opacity: 0; scale: 0.7
                 Component.onCompleted: { opacity = 1; scale = 1 }
                 Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
@@ -367,7 +367,7 @@ Item {
                 y: lock.height - 106 + (1 - lock.part(0.35)) * 90 * Motion.amount
                 width: 58; height: 58; source: texture
                 symbol: def ? def.symbol : "plus"; iconSize: 26; tint: "#40000000"; highlight: 1
-                visible: !lock.shell.aod && (!!def || lock.editing)
+                visible: !lock.shell.aod && !lock.shell.desktopMode && (!!def || lock.editing)
                 enabled: !lock.picker
                 Accessible.name: def ? Theme.tr(def.name) : Theme.tr("Añadir atajo")
                 onClicked: {
@@ -392,7 +392,7 @@ Item {
                 }
             }
         }
-        T { y: parent.height - 34; text: Theme.tr("Desliza hacia arriba"); font.pixelSize: 12; opacity: 0.85; visible: !lock.shell.aod && !lock.editing }
+        T { y: parent.height - 34; text: Theme.tr(lock.shell.desktopMode ? "Pulsa Enter para entrar" : "Desliza hacia arriba"); font.pixelSize: 12; opacity: 0.85; visible: !lock.shell.aod && !lock.editing }
     }
     Loader {
         anchors.fill: parent

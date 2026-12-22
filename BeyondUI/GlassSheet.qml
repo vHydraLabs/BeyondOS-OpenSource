@@ -11,6 +11,8 @@ FocusScope {
     property alias panelBackground: panelBg.data
     property bool opened: false
     property bool full: false
+    // En PC la hoja ocupa solo el panel derecho y no empuja ni tapa la página.
+    property bool pane: false
     // A second sheet can sit over an already open full-screen conversation.
     property Item backdropItem: page.background
     readonly property alias surface: panel
@@ -53,8 +55,8 @@ FocusScope {
     }
     onProgressChanged: if (progress <= 0.001 && !opened) pull = 0
     NumberAnimation { id: release; target: sheet; property: "pull"; to: 0; duration: Motion.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.overshoot }
-    Binding { target: sheet.page; property: "depth"; value: sheet.shown; when: sheet.visible }
-    Binding { target: sheet.page; property: "covered"; value: true; when: sheet.full && sheet.shown >= 0.999 }
+    Binding { target: sheet.page; property: "depth"; value: sheet.shown; when: sheet.visible && !sheet.pane }
+    Binding { target: sheet.page; property: "covered"; value: true; when: sheet.full && !sheet.pane && sheet.shown >= 0.999 }
 
     MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
     Loader {

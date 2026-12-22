@@ -26,7 +26,7 @@ if [[ -z "$zone" || "$zone" == /* ]]; then zone="${TZ:-UTC}"; fi
 if [[ "$mode" == internet ]]; then
   tunnel="${BEYOND_TUNNEL_IMAGE:-cloudflare/cloudflared@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254}"
   docker image inspect "$tunnel" > /dev/null 2>&1 || docker pull "$tunnel"
-  session="$(docker run -d --rm --init -e TZ="$zone" -e BEYOND_WEB_REMOTE=1 \
+  session="$(docker run -d --rm --init --shm-size=512m -e TZ="$zone" -e BEYOND_WEB_REMOTE=1 \
     --security-opt=no-new-privileges --cap-drop=ALL --pids-limit 400 "$image")"
   cleanup_web_preview() {
     if [[ -n "${bridge:-}" ]]; then docker stop -t 3 "$bridge" >/dev/null 2>&1 || true; fi
@@ -83,6 +83,6 @@ else
   if [[ "${BEYOND_OPEN:-0}" == 1 ]] && command -v xdg-open >/dev/null; then
     (for n in {1..40}; do if curl -fsS "$url" >/dev/null 2>&1; then xdg-open "$url"; break; fi; sleep 1; done) &
   fi
-  exec docker run --rm --init -e TZ="$zone" -v "$volume:/home/beyondos" \
+  exec docker run --rm --init --shm-size=512m -e TZ="$zone" -v "$volume:/home/beyondos" \
     -p "$bind:$port:6080" ${extra[@]+"${extra[@]}"} "$image"
 fi

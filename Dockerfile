@@ -7,14 +7,24 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
   python3-gi python3-gst-1.0 gir1.2-gst-plugins-base-1.0 libcamera-ipa gstreamer1.0-libcamera \
   gstreamer1.0-plugins-good gstreamer1.0-libav gstreamer1.0-pulseaudio pulseaudio \
   dbus-user-session ca-certificates tzdata fonts-dejavu-core \
-  xvfb x11vnc novnc websockify libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 \
+  xvfb tigervnc-standalone-server novnc websockify libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 \
   libxcb-keysyms1 libxcb-shape0 && rm -rf /var/lib/apt/lists/*
 # Xvfb accepts shared-memory Wayland clients. EGL display binding needs a native display.
 RUN mv /usr/lib/*/qt6/plugins/wayland-graphics-integration-server /opt/wayland-native-plugins \
-  && rm -f /usr/share/applications/x11vnc.desktop /usr/share/applications/pulseaudio.desktop \
+  && rm -f /usr/share/applications/pulseaudio.desktop \
   && useradd -m beyondos && ln -s /home/beyondos /home/aurora && ln -s /opt/beyondos /opt/aurora && install -d -m 1777 /tmp/.X11-unix \
   && install -d -o beyondos -g beyondos /home/beyondos/Music /home/beyondos/Pictures /home/beyondos/Documents \
        /home/beyondos/Downloads /home/beyondos/Videos
+# Programas de Linux para la vista de PC. Firefox sale del repositorio de Mozilla (el de Ubuntu es un snap).
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends curl ca-certificates \
+  && install -d /etc/apt/keyrings \
+  && curl -fsSL https://packages.mozilla.org/apt/repo-signing-key.gpg -o /etc/apt/keyrings/packages.mozilla.org.asc \
+  && echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" > /etc/apt/sources.list.d/mozilla.list \
+  && printf 'Package: firefox*\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' > /etc/apt/preferences.d/mozilla \
+  && apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    firefox pcmanfm mousepad foot gnome-calculator papirus-icon-theme \
+  && rm -f /usr/share/applications/footclient.desktop /usr/share/applications/foot-server.desktop \
+  && rm -rf /var/lib/apt/lists/*
 WORKDIR /opt/beyondos
 COPY requirements-ml.txt requirements-whatsapp.txt ./
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -30,7 +40,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     qt6-image-formats-plugins curl fonts-noto-color-emoji && rm -rf /var/lib/apt/lists/*
 COPY . .
 RUN sh bake.sh && python3 -m compileall -q . \
-  && for source in *.qml BeyondUI/*.qml apps/*.qml apps/*.js; do \
+  && for source in *.qml BeyondUI/*.qml desktop/*.qml apps/*.qml apps/*.js; do \
        /usr/lib/qt6/libexec/qmlcachegen --only-bytecode -o /tmp/check.qmlc "$source" || exit 1; \
      done && rm -f /tmp/check.qmlc && chmod -R a+rX /opt/beyondos
 USER beyondos

@@ -19,6 +19,7 @@ ElasticView {
             ActionRow { title: Theme.tr("Permisos"); symbol: "key"; onClicked: privacy.permissions() }
             ActionRow { title: Theme.tr("Bloquear ahora"); symbol: "moon"; ink: "#c1b4ff"; onClicked: Theme.shell.lockNow() }
             ActionRow {
+                visible: !Theme.shell.desktopMode
                 title: Theme.tr("Transparencia de IA"); symbol: "shield-check"; ink: "#6ad7ae"
                 onClicked: privacy.transparency()
             }

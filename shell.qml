@@ -9,7 +9,8 @@ WaylandCompositor {
     XdgShell {
         onToplevelCreated: (toplevel, xdgSurface) => {
             win.addSurface(xdgSurface)
-            toplevel.sendFullscreen(Qt.size(win.width, win.height - 66))
+            if (win.desktopMode) toplevel.sendMaximized(win.clientSize)
+            else toplevel.sendFullscreen(win.clientSize)
         }
     }
     XdgDecorationManagerV1 { preferredMode: XdgToplevel.ServerSideDecoration }
@@ -26,8 +27,8 @@ WaylandCompositor {
                     Timer {
                         interval: 400
                         running: true
-                        onTriggered: if (parent.shellSurface && parent.shellSurface.toplevel)
-                            parent.shellSurface.toplevel.sendFullscreen(Qt.size(win.width, win.height - 66))
+                        onTriggered: if (parent.shellSurface && parent.shellSurface.toplevel && !win.desktopMode)
+                            parent.shellSurface.toplevel.sendFullscreen(win.clientSize)
                     }
                 }
             }
