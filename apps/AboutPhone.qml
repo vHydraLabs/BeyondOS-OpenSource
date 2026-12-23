@@ -6,6 +6,9 @@ import "../BeyondUI"
 GlassSheet {
     id: about
     property var info: ({})
+    signal betaRequested()
+    property int taps: 0
+    Timer { id: tapReset; interval: 1500; onTriggered: about.taps = 0 }
     full: true
     headerLens: false   // wallpaper sits in panelBackground, so the header lens would capture nothing (black band in dark mode)
     onOpenedChanged: if (opened) backend.refreshUsage()
@@ -145,6 +148,12 @@ GlassSheet {
                 Rectangle {
                     width: (parent.width - 12) * 0.5; height: 122; radius: 28
                     color: about.card
+                    TapHandler {
+                        onTapped: {
+                            tapReset.restart()
+                            if (++about.taps === 4) { about.taps = 0; about.betaRequested() }
+                        }
+                    }
                     // Segmented usage bar
                     Rectangle {
                         x: 16; y: 20; width: parent.width - 32; height: 10; radius: 5

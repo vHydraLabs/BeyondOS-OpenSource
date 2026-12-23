@@ -32,6 +32,7 @@ from library import Library
 from work import Work
 from whatsapp_service import WhatsAppService
 from tiktok_service import TikTokService
+from updates import Updates
 from social_service import SocialService
 from spotify_service import SpotifyService
 from threads import drain, enqueue
@@ -681,6 +682,8 @@ def main():
     tiktok = TikTokService(isolated=profiling)
     app.aboutToQuit.connect(tiktok.close)
     engine.rootContext().setContextProperty("tikTok", tiktok)
+    updates = Updates()
+    engine.rootContext().setContextProperty("updates", updates)
     root = Path(__file__).resolve().with_name("BeyondWindow.qml" if preview else "shell.qml")
     def load():
         if profiling:

@@ -55,7 +55,7 @@ cp /etc/resolv.conf "$root/etc/resolv.conf"
 printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"; chmod +x "$root/usr/sbin/policy-rc.d"
 mkdir "$root/root/beyondos"
 git -c safe.directory="$src" -C "$src" archive HEAD | tar -x -C "$root/root/beyondos"
-chroot "$root" env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 bash /root/beyondos/install.sh
+chroot "$root" env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 BEYOND_BUILD="${BEYOND_BUILD:-}" bash /root/beyondos/install.sh
 if [ "$arch" = aarch64 ]; then
 # Solo en la imagen de la Pi: CPU a frecuencia máxima y un informe legible en la tarjeta desde cualquier PC.
 install -m 755 "$src/tools/pi-report.sh" "$root/usr/local/sbin/beyondos-report"

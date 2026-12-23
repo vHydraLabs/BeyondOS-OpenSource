@@ -7,7 +7,7 @@ AppPage {
     // En PC: lista a la izquierda y el detalle a la derecha, en vez de páginas apiladas.
     readonly property bool wide: Theme.shell.desktopMode && width >= 700
     readonly property real side: wide ? 380 : 0
-    function closePanes() { panel.dismiss(); animations.dismiss(); details.dismiss() }
+    function closePanes() { panel.dismiss(); animations.dismiss(); details.dismiss(); beta.dismiss() }
     onWideChanged: { closePanes(); tab = 0; if (wide) Qt.callLater(section, "display", "Pantalla y brillo") }
     backdropBleed: !wide && details.opened ? 36 : 0   // About draws its picture under the status bar
     title: [Theme.tr("Ajustes"), Theme.tr("Personalización"), Theme.tr("Privacidad")][wide ? 0 : tab]
@@ -25,6 +25,7 @@ AppPage {
     onOpened: data => {
         if (data.style) {
             panel.dismiss()
+            beta.dismiss()
             details.dismiss()
             settings.tab = 1
             search.text = ""
@@ -178,7 +179,9 @@ AppPage {
     sheets: [
     SettingsPanel { id: panel; page: settings; pane: settings.wide; anchors.leftMargin: settings.side },
     AnimationSettings { id: animations; page: settings; pane: settings.wide; anchors.leftMargin: settings.side },
-    AboutPhone { id: details; page: settings; info: settings.info; pane: settings.wide; anchors.leftMargin: settings.side },
+    AboutPhone { id: details; page: settings; info: settings.info; pane: settings.wide; anchors.leftMargin: settings.side
+        onBetaRequested: beta.show() },
+    BetaUpdates { id: beta; page: settings; pane: settings.wide; anchors.leftMargin: settings.side },
     GlassSheet {
         id: restoreSheet
         page: settings; title: Theme.tr("Restaurar aspecto"); sheetHeight: 540

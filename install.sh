@@ -44,6 +44,16 @@ cp -r assets BeyondUI apps desktop /opt/beyondos/
 chmod -R a+rX /opt/beyondos/{assets,BeyondUI,apps,desktop}
 install -m 644 *.py *.qml wallpaper.jpg /opt/beyondos/
 sh bake.sh /opt/beyondos
+# Número de compilación (solo en imágenes del workflow) e instalador de betas.
+[ -z "${BEYOND_BUILD:-}" ] || printf '{"build": %d}\n' "$BEYOND_BUILD" > /opt/beyondos/build.json
+install -m 755 tools/update.py /usr/local/sbin/beyondos-update
+cat > /etc/systemd/system/beyondos-update@.service <<'S'
+[Unit]
+Description=Actualización beta %i de BeyondOS
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/beyondos-update %i
+S
 if [ -d /opt/aurora ] && [ ! -L /opt/aurora ]; then
   mv /opt/aurora /opt/aurora.bak
   ln -s /opt/beyondos /opt/aurora  # rutas guardadas antes del cambio de nombre
@@ -52,6 +62,8 @@ rm -f /etc/systemd/system/aurora.service /etc/polkit-1/rules.d/50-aurora.rules /
 
 cat > /etc/polkit-1/rules.d/50-beyondos.rules <<'R'
 polkit.addRule(function(action, subject) {
+  if (subject.user == "beyondos" && action.id == "org.freedesktop.systemd1.manage-units" &&
+      action.lookup("verb") == "start" && /^beyondos-update@[0-9]+\.service$/.test(action.lookup("unit"))) return polkit.Result.YES;
   if (subject.user == "beyondos" && (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 ||
       action.id.indexOf("org.freedesktop.login1.power-off") == 0 ||
       action.id.indexOf("org.freedesktop.login1.suspend") == 0 ||

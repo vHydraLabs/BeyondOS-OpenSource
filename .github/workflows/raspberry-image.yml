@@ -9,8 +9,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: beyondos-rpi-arm64, runner: ubuntu-24.04-arm}
-          - {name: beyondos-pc-x64, runner: ubuntu-24.04}
+          - {name: beyondos-rpi-arm64, arch: arm64, runner: ubuntu-24.04-arm}
+          - {name: beyondos-pc-x64, arch: x64, runner: ubuntu-24.04}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 150
     steps:
@@ -21,7 +21,7 @@ jobs:
         if: matrix.name == 'beyondos-pc-x64'
         run: sudo apt-get update && sudo apt-get install -y qemu-utils qemu-system-x86 ovmf gdisk
       - name: Construir imagen
-        run: sudo bash tools/build-image.sh
+        run: sudo BEYOND_BUILD=${{ github.run_number }} bash tools/build-image.sh
       - name: Probar arranque (captura de pantalla)
         if: matrix.name == 'beyondos-pc-x64'
         continue-on-error: true
@@ -42,3 +42,44 @@ jobs:
           path: out/${{ matrix.name }}.img.xz*
           compression-level: 0
           retention-days: 14
+      - name: Paquete de actualización
+        run: |
+          mkdir update && cd update
+          git -C .. archive --format=tar.gz -o "$PWD/beyondos-update-${{ matrix.arch }}.tar.gz" HEAD
+          sha256sum beyondos-update-${{ matrix.arch }}.tar.gz > beyondos-update-${{ matrix.arch }}.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: update-${{ matrix.arch }}
+          path: update/*
+          retention-days: 14
+  beta:
+    # Publica los paquetes de las arquitecturas que compilaron, aunque la otra haya fallado.
+    needs: image
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: update-*
+          path: update
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: beyondos-*
+          path: images
+          merge-multiple: true
+      - name: Partir imágenes (GitHub admite hasta 2 GiB por archivo)
+        run: |
+          shopt -s nullglob
+          for img in images/*.img.xz; do
+            split -b 1900M -d "$img" "$img.part-"
+            rm "$img"
+          done
+      - name: Publicar beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "beta-${{ github.run_number }}" update/* images/* --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" --prerelease --title "Beta ${{ github.run_number }}" --notes 'Compilación automática. Para armar la imagen: `cat NOMBRE.img.xz.part-* > NOMBRE.img.xz` (en Windows: `copy /b NOMBRE.img.xz.part-00+NOMBRE.img.xz.part-01 NOMBRE.img.xz`).'
