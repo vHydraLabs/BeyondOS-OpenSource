@@ -5,6 +5,8 @@ AppPage {
     id: clockPage
     property var clock: Theme.shell.clock
     property int tab: 0
+    readonly property bool wide: Theme.shell.desktopMode && width >= 640
+    readonly property real side: wide ? 220 : 0
     property int editIndex: -1
     property var stopwatch: Theme.load("stopwatch", {start:0, elapsed:0, laps:[]})
     property double elapsed: stopwatch.elapsed
@@ -57,8 +59,16 @@ AppPage {
         onTriggered: clockPage.elapsed = clockPage.measure()
     }
 
+    SideBar {
+        visible: clockPage.wide; x: 12; y: 8
+        accent: clockPage.accent; current: clockPage.tab
+        choices: [["alarm","Alarmas"],["clock-countdown","Temporizador"],["timer","Cronómetro"]]
+        onPicked: value => clockPage.tab = value
+    }
     Item {
-        anchors.fill: parent; anchors.bottomMargin: clockPage.tab === 0 ? 0 : 88
+        x: clockPage.side + Math.max(0, (parent.width - clockPage.side - width) / 2)
+        width: Math.min(clockPage.wide ? 640 : parent.width, parent.width - clockPage.side)
+        height: parent.height - (clockPage.tab === 0 || clockPage.wide ? 0 : 88)
         ElasticList {
             id: alarms
             bottomMargin: 96
@@ -183,6 +193,7 @@ AppPage {
         }
     }
     FloatingTabs {
+        visible: !clockPage.wide
         view: clockPage.glassView
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12 }
         accent: clockPage.accent; current: clockPage.tab

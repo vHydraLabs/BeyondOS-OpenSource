@@ -5,6 +5,7 @@ export DISPLAY=:1 XDG_RUNTIME_DIR=/tmp/beyondos-rt QT_QPA_PLATFORM=xcb QSG_RHI_B
 mkdir -p -m 700 "$XDG_RUNTIME_DIR"
 pulseaudio --start --exit-idle-time=-1
 # Xvnc (TigerVNC) acepta que el navegador cambie el tamaño de la pantalla.
+rm -f /tmp/.X1-lock /tmp/.X11-unix/X1
 Xvnc :1 -geometry 420x860 -depth 24 -rfbport 5900 -localhost -SecurityTypes None -AlwaysShared -nolisten tcp &
 # Espera a que el servidor X cree su socket en lugar de dormir un tiempo fijo.
 for _ in $(seq 1 50); do [ -S /tmp/.X11-unix/X1 ] && break; sleep 0.2; done

@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 from PyQt6 import sip
-from PyQt6.QtCore import QTimer, Qt, QObject, QUrl, QSize, QSysInfo, qVersion, pyqtSignal, pyqtSlot
+from PyQt6.QtCore import QFileSystemWatcher, QTimer, Qt, QObject, QUrl, QSize, QSysInfo, qVersion, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QColor, QGuiApplication, QIcon, QImage, QImageReader, QPainter
 from PyQt6.QtQml import QQmlApplicationEngine
 from PyQt6.QtQuick import QQuickImageProvider, QQuickWindow
@@ -32,6 +32,7 @@ from library import Library
 from work import Work
 from whatsapp_service import WhatsAppService
 from tiktok_service import TikTokService
+from accounts import Accounts
 from updates import Updates
 from social_service import SocialService
 from spotify_service import SpotifyService
@@ -42,7 +43,7 @@ SOCKET = "beyondos-0"
 CLUTTER = ("org.codeberg.dnkl.foot-server", "org.codeberg.dnkl.footclient", "org.xfce.mousepad-settings",
     "pcmanfm-desktop-pref", "python3*", "org.gnome.epiphany", "org.kde.kdeconnect*", "avahi-discover",
     "bssh", "bvnc", "qv4l2", "qvidcap", "htop", "vim", "lstopo", "nm-connection-editor", "software-properties*")
-APP_NAMES = {"org.codeberg.dnkl.foot": "Terminal"}
+APP_NAMES = {"org.codeberg.dnkl.foot": "Terminal", "lxterminal": "Terminal"}
 NATIVE_EQUIVALENTS = {
     "org.gnome.calculator", "org.gnome.texteditor", "org.gnome.nautilus",
     "org.gnome.clocks", "org.gnome.weather", "org.gnome.music", "org.gnome.photos",
@@ -226,8 +227,10 @@ class Backend(QObject):
                 str(Path.home() / ".local/share/applications"),
                 "/var/lib/flatpak/exports/share/applications",
                 str(Path.home() / ".local/share/flatpak/exports/share/applications")]
+        # Lo que instalan los programas de Windows queda en subcarpetas.
+        wine = glob.glob(str(Path.home() / ".local/share/applications/wine") + "/**/*.desktop", recursive=True)
         for d in dirs:
-            for path in glob.glob(d + "/*.desktop"):
+            for path in glob.glob(d + "/*.desktop") + (wine if d == str(Path.home() / ".local/share/applications") else []):
                 cp = configparser.ConfigParser(interpolation=None, strict=False)
                 try:
                     cp.read(path, encoding="utf-8")
@@ -244,7 +247,8 @@ class Backend(QObject):
                     "id": key, "native": key.lower() in NATIVE_EQUIVALENTS,
                     "name": APP_NAMES.get(key, e.get("Name[es]", e.get("Name", "App"))),
                     "game": "Game" in e.get("Categories", "").split(";"),
-                    "icon": e.get("Icon", ""), "exec": e["Exec"]}
+                    "icon": e.get("Icon", ""), "exec": e["Exec"],
+                    "pin": e.get("X-BeyondOS-Pin") == "true", "start": e.get("X-BeyondOS-Start") != "false"}
         return sorted(found.values(), key=lambda a: a["name"].lower())
 
     storeScan = pyqtSignal("QVariantList")
@@ -303,6 +307,10 @@ class Backend(QObject):
                     a = re.sub(r"%(.)", lambda m: "%" if m.group(1) == "%" else "", a)
                     if a:
                         args.append(a)
+                # Sin esto Firefox no recibe teclas en el compositor (tools/firefox-keyboard.c).
+                shim = "/usr/local/lib/beyondos-firefox.so"
+                if Path(args[0]).name == "firefox" and os.path.exists(shim):
+                    env["LD_PRELOAD"] = shim
                 process = subprocess.Popen(args, env=env, start_new_session=True, cwd=str(Path.home()))
                 self._launched.emit(process)
             except (OSError, ValueError, IndexError):
@@ -637,6 +645,12 @@ def main():
     QIcon.setThemeName("Papirus")
     engine = QQmlApplicationEngine()
     backend = Backend()
+    # Un acceso nuevo (por ejemplo de un programa de Windows) aparece sin reiniciar.
+    if sys.platform.startswith("linux"):
+        entries = Path.home() / ".local/share/applications"
+        entries.mkdir(parents=True, exist_ok=True)
+        watcher = QFileSystemWatcher([str(entries)], app)
+        watcher.directoryChanged.connect(lambda _: backend.refreshApps())
     library = Library()
     if profiling:
         isolated = tempfile.TemporaryDirectory(prefix="beyondos-profile-")
@@ -682,6 +696,8 @@ def main():
     tiktok = TikTokService(isolated=profiling)
     app.aboutToQuit.connect(tiktok.close)
     engine.rootContext().setContextProperty("tikTok", tiktok)
+    accounts = Accounts()
+    engine.rootContext().setContextProperty("accounts", accounts)
     updates = Updates()
     engine.rootContext().setContextProperty("updates", updates)
     root = Path(__file__).resolve().with_name("BeyondWindow.qml" if preview else "shell.qml")

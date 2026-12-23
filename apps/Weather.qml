@@ -9,6 +9,8 @@ AppPage {
     contentUnderHeader: true
     readonly property real scrolled: scroll.contentY + scroll.topMargin
     readonly property var dataNow: Theme.shell.wx
+    // En PC: ahora mismo a la izquierda, el pronóstico a la derecha.
+    readonly property bool wide: Theme.shell.desktopMode && width >= 640
     readonly property bool available: dataNow.temp !== undefined
     readonly property bool loading: Theme.shell.fetching
     readonly property string icon: Theme.weatherIcon(dataNow.code)
@@ -104,9 +106,13 @@ AppPage {
         Component.onCompleted: contentY = -topMargin
         anchors.fill: parent
         contentHeight: forecast.implicitHeight + 100   // room to scroll clear of the bottom blur
-        Column {
+        Grid {
             id: forecast
             x: 16; width: parent.width - 32; spacing: 14
+            columns: weather.wide ? 2 : 1
+            readonly property real cell: weather.wide ? (width - spacing) / 2 : width
+            Column {
+            width: forecast.cell; spacing: 14
             GlassCard {
                 id: hero
                 source: blur; sampleArea: weather.areaOf(hero)
@@ -118,7 +124,7 @@ AppPage {
                     x: 20; y: 21; spacing: 7
                     Glyph { width: 20; symbol: "map-pin"; anchors.verticalCenter: parent.verticalCenter }
                     Label {
-                        width: weather.width - 150
+                        width: hero.width - 118
                         text: weather.dataNow.city || Theme.tr("Mi ubicación")
                         font.pixelSize: 17; font.weight: Font.DemiBold
                     }
@@ -210,6 +216,9 @@ AppPage {
                     }
                 }
             }
+            }
+            Column {
+            width: forecast.cell; spacing: 14
             GlassCard {
                 id: week
                 source: blur; sampleArea: weather.areaOf(week)
@@ -250,6 +259,7 @@ AppPage {
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: Theme.secondary; font.pixelSize: 12
                 text: weather.loading ? Theme.tr("Actualizando…") : "wttr.in  ·  " + Qt.formatDateTime(new Date(weather.dataNow.updated || 0), "dd/MM · HH:mm")
+            }
             }
         }
     }

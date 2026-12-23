@@ -22,9 +22,18 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
   && echo "deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main" > /etc/apt/sources.list.d/mozilla.list \
   && printf 'Package: firefox*\nPin: origin packages.mozilla.org\nPin-Priority: 1000\n' > /etc/apt/preferences.d/mozilla \
   && apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    firefox pcmanfm mousepad foot gnome-calculator papirus-icon-theme \
+    firefox pcmanfm mousepad lxterminal gnome-calculator papirus-icon-theme \
   && rm -f /usr/share/applications/footclient.desktop /usr/share/applications/foot-server.desktop \
   && rm -rf /var/lib/apt/lists/*
+# Teclado de Firefox (ver tools/firefox-keyboard.c).
+COPY tools/firefox-keyboard.c /tmp/
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends gcc libc6-dev \
+  && gcc -shared -fPIC -O2 -o /usr/local/lib/beyondos-firefox.so /tmp/firefox-keyboard.c -ldl -l:libwayland-client.so.0 \
+  && apt-get purge -y --auto-remove gcc libc6-dev && rm -rf /var/lib/apt/lists/* /tmp/firefox-keyboard.c
+# Programas de Windows (Wine), igual que en la imagen de PC.
+RUN if [ "$(dpkg --print-architecture)" = amd64 ]; then dpkg --add-architecture i386 && apt-get update \
+  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends wine wine64 wine32:i386 fonts-wine xwayland x11-common \
+       libgl1:i386 libgl1-mesa-dri:i386 curl ca-certificates && rm -rf /var/lib/apt/lists/*; fi
 WORKDIR /opt/beyondos
 COPY requirements-ml.txt requirements-whatsapp.txt ./
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -39,6 +48,7 @@ RUN python -m pip install --no-cache-dir aiohttp==3.14.5
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     qt6-image-formats-plugins curl fonts-noto-color-emoji && rm -rf /var/lib/apt/lists/*
 COPY . .
+RUN sh tools/wine-setup.sh
 RUN sh bake.sh && python3 -m compileall -q . \
   && for source in *.qml BeyondUI/*.qml desktop/*.qml apps/*.qml apps/*.js; do \
        /usr/lib/qt6/libexec/qmlcachegen --only-bytecode -o /tmp/check.qmlc "$source" || exit 1; \

@@ -5,6 +5,9 @@ AppPage {
     id: notes
     title: Theme.tr("Notas"); action: "plus"; accent: Theme.options.autoAccent ? Theme.accent : "#ffdc80"
     offset: list.offset
+    // En PC: la lista a la izquierda y la nota abierta a la derecha.
+    readonly property bool wide: Theme.shell.desktopMode && width >= 640
+    readonly property real side: wide ? 320 : width
     property var all: Theme.load("notes", [])
     property var photos: []
     property string editing: ""
@@ -83,12 +86,12 @@ AppPage {
 
     GlassField {
         id: query
-        x: 16; width: parent.width - 32; height: 48; hint: Theme.tr("Buscar en notas"); symbol: "magnifying-glass"
+        x: 16; width: notes.side - 32; height: 48; hint: Theme.tr("Buscar en notas"); symbol: "magnifying-glass"
         onAccepted: notes.forceActiveFocus()
     }
     ElasticList {
         id: list
-        anchors { fill: parent; topMargin: 64; leftMargin: 16; rightMargin: 16; bottomMargin: 74 }
+        anchors { fill: parent; topMargin: 64; leftMargin: 16; rightMargin: notes.width - notes.side + 16; bottomMargin: 74 }
         model: notes.all.filter(n => (n.title + " " + n.body).toLowerCase().includes(query.text.toLowerCase()))
         // Al borrar, la hoja se arruga: gira, se encoge y cae.
         property string crumpled: ""
@@ -134,15 +137,24 @@ AppPage {
         }
     }
     Row {
-        anchors { bottom: parent.bottom; bottomMargin: 16; horizontalCenter: parent.horizontalCenter }
+        anchors { bottom: parent.bottom; bottomMargin: 16 }
+        x: (notes.side - width) / 2
         spacing: 12
         GlassButton { symbol: "music-note"; label: Theme.tr("Reunión"); onClicked: Theme.shell.openApp("mind", null, {tab:1}) }
         GlassButton { symbol: "plus"; label: Theme.tr("Nueva nota"); selected: true; accent: notes.accent; onClicked: notes.edit({}) }
     }
 
+    Label {
+        visible: notes.wide
+        x: notes.side; width: parent.width - notes.side; anchors.verticalCenter: parent.verticalCenter
+        horizontalAlignment: Text.AlignHCenter; color: Theme.secondary
+        text: Theme.tr("Elegí una nota o creá una nueva")
+    }
+
     sheets: [
         GlassSheet {
             id: editor
+            pane: notes.wide; anchors.leftMargin: notes.wide ? notes.side : 0
             page: notes; full: true; title: Theme.tr("Nota"); action: "check"
             onTriggered: dismiss()
             onClosing: { notes.save(); if (!notes.dirty) notes.editing = "" }

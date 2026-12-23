@@ -8,11 +8,15 @@ AppPage {
     property string selected: Qt.formatDate(date, "yyyy-MM-dd")
     onTriggered: date = new Date()
     offset: agenda.offset
+    // En PC: el mes a la izquierda, a toda altura, y la agenda del día a la derecha.
+    readonly property bool wide: Theme.shell.desktopMode && width >= 640
+    readonly property real column: wide ? Math.round(width * 0.62) : width
 
     GlassCard {
         id: month
         visible: !Theme.shell.input
-        x: 16; width: parent.width - 32; height: visible ? Math.min(356, calendar.height * 0.5) : 0
+        x: 16; width: calendar.column - 32
+        height: !visible ? 0 : calendar.wide ? Math.max(0, parent.height - 16) : Math.min(356, calendar.height * 0.5)
         GlassButton {
             x: 12; y: 12; width: 40; height: 40; symbol: "caret-left"
             onClicked: calendar.date = new Date(calendar.date.getFullYear(), calendar.date.getMonth()-1, 1)
@@ -60,12 +64,12 @@ AppPage {
         }
     }
     Label {
-        x: 20; y: month.height + 14; font.weight: Font.DemiBold
+        x: calendar.wide ? calendar.column + 4 : 20; y: calendar.wide ? 6 : month.height + 14; font.weight: Font.DemiBold
         text: calendar.date.toLocaleDateString(Theme.locale, Theme.longDate)
     }
     TaskList {
         id: agenda
-        anchors { fill: parent; topMargin: month.height + 50; leftMargin: 16; rightMargin: 16 }
+        anchors { fill: parent; topMargin: calendar.wide ? 42 : month.height + 50; leftMargin: calendar.wide ? calendar.column : 16; rightMargin: 16 }
         day: calendar.selected
     }
 }

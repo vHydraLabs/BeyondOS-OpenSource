@@ -121,6 +121,12 @@ AppPage {
             GroupCard {
                 id: security
                 Option {
+                    title: Theme.tr("Usuarios"); ink: "#8fb4ff"; symbol: "user"
+                    terms: "cuentas contraseña agregar administrador"
+                    visible: Theme.shell.desktopMode && (!settings.query || Theme.fold(title + " " + terms).includes(settings.query))
+                    onClicked: settings.section("users", title)
+                }
+                Option {
                     title: Theme.tr("Permisos"); symbol: "key"; ink: "#ffb678"
                     terms: "micrófono cámara archivos fotos vídeos acceso"
                     onClicked: settings.section("access", title)

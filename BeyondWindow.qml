@@ -116,10 +116,13 @@ Window {
     property var memories: Theme.load("memories", []).slice(0, 200)
     property int recording: 0
     property int captureTask: 0
-    property bool pinEnabled: device.protected()
+    property bool devicePin: device.protected()
+    readonly property var users: typeof accounts !== "undefined" && accounts.available ? accounts : null
+    // En PC manda la contraseña de la cuenta de Linux; sin cuentas, el PIN.
+    readonly property bool pinEnabled: desktopMode && users ? users.secured : devicePin
     property var rates: Theme.load("rates", {values:{}, updated:0})
     property bool ratesUnavailable: false
-    property bool aod: Theme.options.aod && idle === 2
+    property bool aod: (desktopMode ? Theme.options.aodPc : Theme.options.aod) && idle === 2
     property var badges: ({})
     function badge(key, count) {
         const updated = Object.assign({}, badges)
@@ -374,12 +377,33 @@ Window {
             if (payload) currentPage.itemAt(i).deliver(payload)
             return
         }
+        if (desktopMode) launchStart(key)
         running.append({appKey: key, title: app.name, fileName: app.file,
                         fromX: from.x, fromY: from.y, iconSide: iconSide || 0, client: null})
         activate(running.count - 1)
         if (payload) currentPage.itemAt(current).deliver(payload)
     }
+    // Qué se está abriendo (PC): avanza despacio y se completa cuando la ventana ya está.
+    property string launching: ""
+    property real launchProgress: 0
+    NumberAnimation { id: launchRun; target: win; property: "launchProgress"; from: 0; to: 0.9; duration: 6000; easing.type: Easing.OutCubic }
+    SequentialAnimation {
+        id: launchEnd
+        NumberAnimation { target: win; property: "launchProgress"; to: 1; duration: 450; easing.type: Easing.InOutQuad }
+        PauseAnimation { duration: 150 }
+        ScriptAction { script: win.launching = "" }
+    }
+    // Si el programa nunca abre ventana, la barra no se queda para siempre.
+    Timer { id: launchLimit; interval: 20000; onTriggered: win.launching = "" }
+    function launchStart(key) {
+        launchEnd.stop(); launching = key; launchRun.restart(); launchLimit.restart()
+    }
+    function launchDone(key) {
+        if (!launching || key !== launching) return
+        launchRun.stop(); launchLimit.stop(); launchEnd.restart()
+    }
     function launchExternal(app, point) {
+        launchStart(app.id)
         origin = point
         backend.launch(app.exec)
     }
@@ -390,6 +414,7 @@ Window {
             notify("Se abrieron varias ventanas seguidas. Revísalas en Ajustes → Aplicaciones.")
         running.append({appKey: "wayland-" + (++serial), title: "App", fileName: "",
                         fromX: origin.x, fromY: origin.y, iconSide: 0, client: surface})
+        if (launching && !Catalog.find(launching)) launchDone(launching)
         activate(running.count - 1)
     }
     function forget(index) {
@@ -453,7 +478,7 @@ Window {
     Timer { id: hideMessage; interval: 4500; onTriggered: win.messageVisible = false }
     Connections {
         target: device
-        function onPinChanged(value) { win.pinEnabled = value }
+        function onPinChanged(value) { win.devicePin = value }
         function onRates(data) {
             win.rates = data
             win.ratesUnavailable = false
@@ -1088,6 +1113,7 @@ Window {
     }
     LockScreen {
         id: lockScreen
+        booting: boot.visible
         shell: win
         homeClock: launcher.clockCenter
         homeFontPx: launcher.clockFontPx
@@ -1159,7 +1185,6 @@ Window {
         ignoreUnknownSignals: true
         function onTextChanged() { win.wake() }
     }
-    Shortcut { sequences: ["Return", "Enter", "Space"]; enabled: win.desktopMode && win.locked && !lockScreen.entering && !boot.visible; onActivated: { win.wake(); lockScreen.request("", Qt.point(0, 0)) } }
     PointHandler {
         onActiveChanged: {
             if (!active) return
@@ -1297,9 +1322,23 @@ Window {
         opacity: 1 - open
         MouseArea { anchors.fill: parent; enabled: boot.visible }
         Rectangle { anchors.fill: parent; color: "black" }
+        BeyondLogo {
+            anchors.centerIn: parent
+            visible: win.desktopMode
+            size: boot.nameSize * 2
+            opacity: bootTitle.opacity
+            scale: bootTitle.scale
+            layer.enabled: visible && !Motion.reduced && boot.visible
+            layer.smooth: true
+            layer.effect: ShaderEffect {
+                property real sweep: -0.4 + 1.8 * bootTitle.pass
+                fragmentShader: "shine.frag.qsb"
+            }
+        }
         Text {
             id: bootTitle
             objectName: "bootTitle"
+            visible: !win.desktopMode
             anchors.centerIn: parent
             text: "BeyondOS"; textFormat: Text.PlainText
             color: "#f7f7f8"
@@ -1310,7 +1349,7 @@ Window {
             scale: 1 + 0.03 * boot.open * Motion.amount
             // Dos pasadas de luz; con movimiento reducido el texto queda quieto.
             readonly property real pass: Math.max(0, Math.min(1, boot.t < 0.5 ? (boot.t - 0.1) / 0.36 : (boot.t - 0.56) / 0.36))
-            layer.enabled: !Motion.reduced && boot.visible
+            layer.enabled: visible && !Motion.reduced && boot.visible
             layer.smooth: true
             layer.effect: ShaderEffect {
                 property real sweep: -0.4 + 1.8 * bootTitle.pass
@@ -1328,7 +1367,11 @@ Window {
             else Qt.callLater(warmNext)
         }
         Timer { interval: 400; running: true; onTriggered: boot.warmNext() }
+        Component.onCompleted: if (win.users && win.users.startUnlocked()) {
+            bootRun.stop(); boot.open = 1; lockScreen.locked = false
+        }
         SequentialAnimation {
+            id: bootRun
             running: true
             NumberAnimation { target: boot; property: "t"; from: 0; to: 1; duration: 7100; easing.type: Easing.Linear }
             ScriptAction { script: lockScreen.greet() }

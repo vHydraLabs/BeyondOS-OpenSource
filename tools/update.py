@@ -55,10 +55,11 @@ def main():
         subprocess.run(["sh", str(source / "bake.sh"), str(new)], check=True)
         (new / "build.json").write_text(json.dumps({"build": build}))
         subprocess.run(["chmod", "-R", "a+rX", str(new)], check=True)
-        helper = (source / "tools/update.py").read_bytes()
+        shutil.copytree(source / "tools", new / "tools")
     shutil.rmtree(old, ignore_errors=True)
     APP.rename(old)
     new.rename(APP)
+    subprocess.run(["sh", str(APP / "tools/system.sh")], check=True)
     subprocess.run(["systemctl", "restart", "beyondos"])
     restarts = service("NRestarts")
     time.sleep(30)
@@ -68,7 +69,6 @@ def main():
         old.rename(APP)
         subprocess.run(["systemctl", "restart", "beyondos"])
         sys.exit("La beta no arrancó; se restauró la versión anterior")
-    Path("/usr/local/sbin/beyondos-update").write_bytes(helper)
 
 
 if __name__ == "__main__":

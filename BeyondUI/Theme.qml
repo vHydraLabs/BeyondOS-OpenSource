@@ -15,7 +15,7 @@ QtObject {
     // Only the strip behind a moving bar is live. Keep at least one texel per logical pixel.
     readonly property real bandReduction: profile === "performance" ? 0.75 : 1
     readonly property var defaults: ({
-        amoled:true, pauseLocked:true, homeOrder:[], hiddenApps:[], storeApps:[], layoutLocked:false, roundIcons:false, clockOffset:[0,0], widgetOffset:[0,0], slots:{}, autoAccent:true, widgetOff:false, iconStyle:0, widget:0, accent:"#ffa257", wallpaper:"", adaptive:false, outdoor:false, aod:false, iconSize:1,
+        amoled:true, pauseLocked:true, homeOrder:[], hiddenApps:[], storeApps:[], layoutLocked:false, roundIcons:false, clockOffset:[0,0], widgetOffset:[0,0], slots:{}, autoAccent:true, widgetOff:false, iconStyle:0, widget:0, accent:"#ffa257", wallpaper:asset("assets/wallpapers/lago.jpg"), adaptive:false, outdoor:false, aod:false, aodPc:true, iconSize:1,
         folders:false, exchange:0, fingerprint:"B", animation:0, sounds:[0,1,2],
         badges:true, alerts:true, lockContent:false, iconPixels:0, showIconLabels:true, dockRadius:30,
         lockClock:{face:6, tone:8, size:0.9, horizontal:0.5, vertical:0, filter:0, blur:0.6},
@@ -27,7 +27,7 @@ QtObject {
     // Ajustes guardados que apuntan a un fondo que ya no viene incluido vuelven al fondo por defecto.
     function withBundled(settings) {
         if (/\/assets\/(mountain\.jpg|wallpapers\/(?!lago\.jpg))/.test(settings.wallpaper || ""))
-            return Object.assign({}, settings, {wallpaper: "", adaptive: false})
+            return Object.assign({}, settings, {wallpaper: asset("assets/wallpapers/lago.jpg"), adaptive: false})
         return settings
     }
     // Wallpaper gallery shared with the lock screen: [name, preview, stored url ("" = default), adaptive]

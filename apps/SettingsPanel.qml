@@ -39,8 +39,8 @@ GlassSheet {
                     }
                     ActionRow {
                         title: Theme.tr("Pantalla siempre activa"); ink: "#c2afff"; symbol: "moon-stars"
-                        toggle: true; checked: Theme.options.aod
-                        onClicked: Theme.configure({aod:!checked})
+                        toggle: true; checked: Theme.shell.desktopMode ? Theme.options.aodPc : Theme.options.aod
+                        onClicked: Theme.configure(Theme.shell.desktopMode ? {aodPc:!checked} : {aod:!checked})
                     }
                 }
                 Paragraph { visible: !panel.sys.hasLight; text: Theme.tr("El brillo se ajusta dentro de BeyondOS en este equipo.") }
@@ -156,6 +156,7 @@ GlassSheet {
                     text: Theme.tr("Ahorro conserva la refracción del cristal y reduce las sombras y las animaciones ambientales.")
                 }
             }
+            Users { visible: panel.section === "users"; width: parent.width }
             Column {
                 visible: panel.section === "storage"; width: parent.width; spacing: 16
                 GroupCard {

@@ -1,10 +1,12 @@
 import QtQuick
 import "BeyondUI"
+import "desktop"
 
 Item {
     id: lock
     required property var shell
     property bool locked: true
+    property bool booting: false
     property real lift: 0
     property bool dragging: false
     property real easedLift: lift
@@ -103,7 +105,7 @@ Item {
     readonly property real unit: Math.min(1, height / 860)
     signal shortcut(string key, point origin)
     width: parent.width; height: parent.height
-    y: locked ? (shell.pinEnabled ? 0 : -lift) : -height - 20
+    y: locked ? (shell.pinEnabled || shell.desktopMode ? 0 : -lift) : -height - 20
     visible: y > -height || flyActive
     // Liquid Glass sheet: while the lock sheet is lifted its bottom corners round off, like iOS 26.
     readonly property real corner: shell.pinEnabled ? 0 : Math.min(58, Math.max(0, -y) * 0.55)
@@ -134,6 +136,7 @@ Item {
     Item {
     id: sheetBody
     anchors.fill: parent
+    visible: !lock.shell.desktopMode
     MountainPaper {
         id: paper
         anchors.fill: parent
@@ -443,6 +446,13 @@ Item {
             onClosed: lock.picker = ""
         }
     }
+    }
+    // En PC el bloqueo es propio: reloj, cuentas y AOD.
+    Loader {
+        z: 20
+        anchors.fill: parent
+        active: lock.shell.desktopMode && lock.visible
+        sourceComponent: DesktopLock { sheet: lock; shell: lock.shell }
     }
     // Rounded Liquid Glass sheet: while lifted, the body is redrawn from a texture in four pieces,
     // two bottom corners being masked by the project's circular shader (no QtQuick.Effects needed).

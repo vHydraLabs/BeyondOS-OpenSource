@@ -86,10 +86,11 @@ Item {
                 readonly property string id: modelData.key || modelData.id
                 width: 92; height: 96
                 Rectangle {
-                    anchors.fill: parent; radius: 16
+                    anchors.fill: parent; radius: 24
                     color: stage.selected === shortcut.id ? "#38ffffff" : over.hovered ? "#1cffffff" : "transparent"
                 }
                 ProgramIcon { y: 8; width: 54; anchors.horizontalCenter: parent.horizontalCenter; app: shortcut.modelData; now: stage.shell.clock.now }
+                LaunchBar { y: 63; anchors.horizontalCenter: parent.horizontalCenter; shell: stage.shell; key: shortcut.id }
                 Label {
                     y: 68; width: parent.width; horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: 12; color: "white"; style: Text.Raised; styleColor: "#a0000000"
@@ -158,10 +159,10 @@ Item {
             property int cascade: 0
             function place() {
                 if (userPlaced) return
-                const saved = stage.places[appKey]
-                const roomy = client || appKey === "settings"
-                const w = Math.max(360, Math.min(saved ? saved.width : roomy ? 900 : 430, stage.width - 24))
-                const h = Math.max(420, Math.min(saved ? saved.height : roomy ? 640 : 720, areaHeight - 16))
+                const stored = stage.places[appKey]
+                const saved = stored && stored.width >= 640 ? stored : null
+                const w = Math.max(360, Math.min(saved ? saved.width : 960, stage.width - 24))
+                const h = Math.max(420, Math.min(saved ? saved.height : 640, areaHeight - 16))
                 free = Qt.rect(Math.max(8, Math.min(stage.width - w - 8, saved ? saved.x : (stage.width - w) / 2 + cascade)),
                                Math.max(8, Math.min(areaHeight - h, saved ? saved.y : (areaHeight - h) / 2 + cascade)), w, h)
             }
@@ -223,7 +224,7 @@ Item {
                 layer.smooth: true
                 layer.effect: ShaderEffect {
                     property size size: Qt.size(chrome.width, chrome.height)
-                    property real radius: 18
+                    property real radius: 26
                     fragmentShader: "../roundcard.frag.qsb"
                 }
                 Rectangle { anchors.fill: parent; color: Theme.background }
@@ -237,6 +238,7 @@ Item {
                     asynchronous: !!frame.fileName
                     onLoaded: {
                         if (item.appKey !== undefined) item.appKey = frame.appKey
+                        if (frame.fileName) stage.shell.launchDone(frame.appKey)
                         if (frame.active) frame.focusApp()
                         if (frame.pending) { item.opened(frame.pending); frame.pending = null }
                         if (frame.client) resize.restart()
@@ -332,7 +334,7 @@ Item {
                 }
             }
             Rectangle {
-                anchors.fill: parent; color: "transparent"; radius: frame.maximized || frame.client ? 0 : 18
+                anchors.fill: parent; color: "transparent"; radius: frame.maximized || frame.client ? 0 : 26
                 border.color: frame.active ? "#4dffffff" : "#22ffffff"; border.width: 1
             }
             // Traer al frente sin quitarle el clic a la app.
@@ -387,13 +389,13 @@ Item {
         x: stage.snapHint === "right" ? stage.width / 2 + 4 : 8; y: 8
         width: stage.snapHint === "max" ? stage.width - 16 : stage.width / 2 - 12
         height: stage.height - stage.reserved - 8
-        radius: 18; color: "#26ffffff"; border.color: Theme.accent; border.width: 2
+        radius: 26; color: "#26ffffff"; border.color: Theme.accent; border.width: 2
     }
 
     GlassCard {
         id: menu
         visible: false; z: 100001
-        width: 210; height: 92; radius: 18; tint: "#e61c1c20"
+        width: 210; height: 92; radius: 24; tint: "#e61c1c20"
         Column {
             x: 6; y: 6; width: parent.width - 12
             Repeater {
@@ -401,7 +403,7 @@ Item {
                 Rectangle {
                     id: entry
                     required property var modelData
-                    width: parent.width; height: 40; radius: 12
+                    width: parent.width; height: 40; radius: 20
                     color: pick.containsMouse ? "#24ffffff" : "transparent"
                     Glyph { x: 12; y: 11; width: 18; symbol: entry.modelData[1]; ink: "white" }
                     Label { x: 42; height: parent.height; color: "white"; font.pixelSize: 13; text: Theme.tr(entry.modelData[0]) }

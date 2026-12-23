@@ -34,7 +34,18 @@ Item {
         entries = list
     }
     onPinsChanged: rebuild()
-    Component.onCompleted: rebuild()
+    // Los programas que pidieron quedar anclados se anclan una sola vez: después se pueden quitar.
+    property var offered: Theme.load("pinsOffered", [])
+    Connections { target: desk.stage; function onProgramsChanged() { desk.pinRequested(); desk.rebuild() } }
+    function pinRequested() {
+        const fresh = stage.programs.filter(p => p.pin && offered.indexOf(p.id) < 0).map(p => p.id)
+        if (!fresh.length) return
+        const next = pins.concat(fresh.filter(id => pins.indexOf(id) < 0))
+        if (Theme.save("taskbarPins", next)) saved = next
+        offered = offered.concat(fresh)
+        Theme.save("pinsOffered", offered)
+    }
+    Component.onCompleted: { pinRequested(); rebuild() }
     Connections { target: desk.shell.tasks; function onCountChanged() { Qt.callLater(desk.rebuild) } }
     // El programa dice quién es (appId) un instante después de abrir su ventana.
     Timer { interval: 1000; repeat: true; running: desk.shell.tasks.count > 0; onTriggered: {
@@ -97,7 +108,7 @@ Item {
             anchors.fill: parent
             source: blur
             sampleArea: Qt.vector4d(flyout.x / desk.width, flyout.y / desk.height, flyout.width / desk.width, flyout.height / desk.height)
-            radius: 28; tint: "#c2141418"
+            radius: 36; tint: "#c2141418"
             MouseArea { anchors.fill: parent; z: -1 }
         }
     }
@@ -106,7 +117,7 @@ Item {
         signal clicked()
         signal menu()
         property bool on: false
-        radius: 14
+        radius: 22
         color: area.pressed ? "#14ffffff" : area.containsMouse ? "#24ffffff" : on ? "#1affffff" : "transparent"
         Behavior on color { ColorAnimation { duration: 120 } }
         MouseArea {
@@ -141,7 +152,7 @@ Item {
                     required property string fileName
                     readonly property var program: frame ? frame.program : null
                     readonly property var frame: desk.stage.frames.itemAt(index)
-                    width: 280; height: 220; radius: 20; color: "#e6202024"
+                    width: 280; height: 220; radius: 28; color: "#e6202024"
                     border.color: desk.shell.current === index ? Theme.accent : "#33ffffff"
                     onClicked: { desk.shell.dismissFlyouts(); desk.shell.activate(index) }
                     Label { x: 16; height: 42; width: parent.width - 60; color: "white"; font.pixelSize: 13; font.weight: Font.DemiBold; text: card.frame ? card.frame.heading : "" }
@@ -174,7 +185,7 @@ Item {
         open: desk.startOpen
         width: Math.min(640, desk.width - 32); height: Math.min(640, desk.height - 108)
         x: (desk.width - width) / 2; y: desk.height - 84 - height
-        readonly property var everything: desk.stage.programs.concat(desk.stage.own)
+        readonly property var everything: desk.stage.programs.filter(p => p.start !== false).concat(desk.stage.own)
             .sort((a, b) => a.name.localeCompare(b.name))
         readonly property var results: desk.query ? everything.filter(a => Theme.fold(a.name + " " + (a.key || "")).includes(desk.query)) : everything
 
@@ -257,7 +268,7 @@ Item {
                         readonly property string key: modelData[0]
                         width: (quickColumn.width - 20) / 3; spacing: 5
                         GlassButton {
-                            width: parent.width; height: 48; radius: 16
+                            width: parent.width; height: 48; radius: 24
                             symbol: control.modelData[2]; iconSize: 21
                             enabled: control.key === "wifi" || control.key === "net" ? !!desk.shell.sys.hasWifi
                                 : control.key === "bluetooth" ? !!desk.shell.sys.hasBluetooth : true
@@ -346,7 +357,7 @@ Item {
         y: desk.height - 72
         source: Theme.texture
         sampleArea: Qt.vector4d(x / desk.width, y / desk.height, width / desk.width, height / desk.height)
-        radius: 24; tint: "#8a101014"
+        radius: height / 2; tint: "#8a101014"
         MouseArea { anchors.fill: parent; z: -1; onClicked: { desk.menuKey = ""; desk.shell.dismissFlyouts() } }
 
         Row {
@@ -397,6 +408,7 @@ Item {
                         width: 44; height: 44; on: focused
                         onClicked: desk.press(modelData)
                         onMenu: desk.menuKey = modelData.key
+                        LaunchBar { z: 2; width: 28; y: parent.height - height; anchors.horizontalCenter: parent.horizontalCenter; shell: desk.shell; key: slot.modelData.key }
                         ProgramIcon {
                             visible: !!slot.app
                             x: 6; y: 4; width: 32
@@ -465,7 +477,7 @@ Item {
     // Menú contextual: fijar y cerrar.
     GlassCard {
         visible: !!desk.menuKey
-        width: 220; height: actions.implicitHeight + 12; radius: 18; tint: "#f21c1c20"
+        width: 220; height: actions.implicitHeight + 12; radius: 24; tint: "#f21c1c20"
         x: (desk.width - width) / 2; y: desk.height - 84 - height
         Column {
             id: actions
