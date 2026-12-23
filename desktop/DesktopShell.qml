@@ -14,10 +14,10 @@ Item {
     readonly property bool quickOpen: shell.cc > 0.01
     // null = todavía sin elegir: se fijan los primeros programas instalados.
     property var saved: Theme.load("taskbarPins", null)
-    readonly property var pins: saved || stage.programs.slice(0, 7).map(p => p.id).concat(["settings"])
+    readonly property var pins: saved || stage.programs.slice(0, 5).map(p => p.id).concat(["clock", "weather", "settings"])
     property string menuKey: ""
     property string query: ""
-    function appFor(key) { return key === "settings" ? Catalog.find(key) : stage.programs.find(p => p.id === key) || null }
+    function appFor(key) { return shell.desktopApps.indexOf(key) >= 0 ? Catalog.find(key) : stage.programs.find(p => p.id === key) || null }
 
     // Fijados primero y después las ventanas abiertas que no están fijadas.
     property var entries: []
@@ -174,7 +174,7 @@ Item {
         open: desk.startOpen
         width: Math.min(640, desk.width - 32); height: Math.min(640, desk.height - 108)
         x: (desk.width - width) / 2; y: desk.height - 84 - height
-        readonly property var everything: desk.stage.programs.concat([Catalog.find("settings")])
+        readonly property var everything: desk.stage.programs.concat(desk.stage.own)
             .sort((a, b) => a.name.localeCompare(b.name))
         readonly property var results: desk.query ? everything.filter(a => Theme.fold(a.name + " " + (a.key || "")).includes(desk.query)) : everything
 
@@ -242,7 +242,7 @@ Item {
         id: quick
         open: desk.shell.cc > 0.5
         width: 372; height: quickColumn.implicitHeight + 40
-        x: desk.width - width - 12; y: desk.height - 84 - height
+        x: Math.max(12, desk.dockRight - width); y: desk.height - 84 - height
         Column {
             id: quickColumn
             x: 20; y: 20; width: parent.width - 40; spacing: 14
@@ -290,7 +290,7 @@ Item {
         id: notices
         open: desk.noticesOpen
         width: 372; height: Math.min(720, desk.height - 108)
-        x: desk.width - width - 12; y: desk.height - 84 - height
+        x: Math.max(12, desk.dockRight - width); y: desk.height - 84 - height
         Loader {
             x: 8; y: 8; width: parent.width - 16; height: parent.height - month.height - 24
             active: notices.visible
@@ -341,83 +341,88 @@ Item {
     // ---------- Barra de tareas flotante ----------
     GlassCard {
         id: taskbar
-        x: 12; width: desk.width - 24; height: 60
+        width: Math.min(desk.width - 24, bar.implicitWidth + 16); height: 60
+        x: Math.round((desk.width - width) / 2)
         y: desk.height - 72
         source: Theme.texture
         sampleArea: Qt.vector4d(x / desk.width, y / desk.height, width / desk.width, height / desk.height)
         radius: 24; tint: "#8a101014"
         MouseArea { anchors.fill: parent; z: -1; onClicked: { desk.menuKey = ""; desk.shell.dismissFlyouts() } }
 
-        Item {
-            x: 8; y: 8; height: 44; width: Math.min(190, weatherRow.implicitWidth + 24)
-            visible: center.x > width + 16
-            Row {
-                id: weatherRow
-                anchors.centerIn: parent; spacing: 9
-                Glyph { anchors.verticalCenter: parent.verticalCenter; width: 24; symbol: Theme.weatherIcon(desk.shell.wx.code); ink: "white" }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    Label { color: "white"; font.pixelSize: 13; font.weight: Font.DemiBold; text: desk.shell.wx.temp !== undefined ? desk.shell.wx.temp + "°" : "—" }
-                    Label { color: Theme.secondary; font.pixelSize: 11; width: Math.min(implicitWidth, 130); text: Theme.tr(desk.shell.wx.text || "Clima") }
-                }
-            }
-        }
-
         Row {
-            id: center
-            readonly property real room: taskbar.width - tray.width - 24
-            x: Math.max(8, Math.min((taskbar.width - width) / 2, room - width)); y: 8; spacing: 4
-            Hit {
-                width: 44; height: 44; on: desk.startOpen
-                onClicked: desk.toggle("search")
-                BeyondLogo { anchors.centerIn: parent; size: 30 }
-            }
-            Hit {
-                width: 44; height: 44; on: desk.tasksOpen
-                onClicked: desk.toggle("tasks")
-                Glyph { anchors.centerIn: parent; width: 22; symbol: "stack"; ink: "white" }
-            }
-            ListView {
-                id: dock
-                orientation: ListView.Horizontal; spacing: 4; height: 44
-                width: Math.min(contentWidth, Math.max(48, center.room - 110))
-                clip: true; boundsBehavior: Flickable.StopAtBounds
-                model: desk.entries
-                delegate: Hit {
-                    id: slot
-                    required property var modelData
-                    readonly property bool running: modelData.index >= 0
-                    readonly property bool focused: running && desk.shell.current === modelData.index
-                    readonly property var app: desk.appFor(modelData.key)
-                    width: 44; height: 44; on: focused
-                    onClicked: desk.press(modelData)
-                    onMenu: desk.menuKey = modelData.key
-                    ProgramIcon {
-                        visible: !!slot.app
-                        x: 6; y: 4; width: 32
-                        app: slot.app || Catalog.find("settings"); now: desk.shell.clock.now
-                    }
-                    Glyph { visible: !slot.app; anchors.centerIn: parent; width: 24; symbol: "monitor"; ink: "white" }
-                    Rectangle {
-                        visible: slot.running
-                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 1 }
-                        width: slot.focused ? 18 : 6; height: 3; radius: 1.5
-                        color: slot.focused ? Theme.accent : "#b0ffffff"
-                        Behavior on width { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.1 } }
-                    }
-                    Rectangle {
-                        readonly property int count: desk.shell.badges[slot.modelData.key] || 0
-                        visible: count > 0 && Theme.options.badges
-                        x: parent.width - width; width: Math.max(16, badge.implicitWidth + 8); height: 16; radius: 8; color: "#ff453a"
-                        Label { id: badge; anchors.centerIn: parent; color: "white"; font.pixelSize: 10; text: parent.count }
+            id: bar
+            x: 8; y: 8; spacing: 10
+
+            Item {
+                id: weather
+                height: 44; width: Math.min(190, weatherRow.implicitWidth + 24)
+                visible: desk.width >= 1100
+                Row {
+                    id: weatherRow
+                    anchors.centerIn: parent; spacing: 9
+                    Glyph { anchors.verticalCenter: parent.verticalCenter; width: 24; symbol: Theme.weatherIcon(desk.shell.wx.code); ink: "white" }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        Label { color: "white"; font.pixelSize: 13; font.weight: Font.DemiBold; text: desk.shell.wx.temp !== undefined ? desk.shell.wx.temp + "°" : "—" }
+                        Label { color: Theme.secondary; font.pixelSize: 11; width: Math.min(implicitWidth, 130); text: Theme.tr(desk.shell.wx.text || "Clima") }
                     }
                 }
             }
-        }
+
+            Row {
+                id: center
+                spacing: 4
+                Hit {
+                    width: 44; height: 44; on: desk.startOpen
+                    onClicked: desk.toggle("search")
+                    BeyondLogo { anchors.centerIn: parent; size: 30 }
+                }
+                Hit {
+                    width: 44; height: 44; on: desk.tasksOpen
+                    onClicked: desk.toggle("tasks")
+                    Glyph { anchors.centerIn: parent; width: 22; symbol: "stack"; ink: "white" }
+                }
+                ListView {
+                    id: dock
+                    orientation: ListView.Horizontal; spacing: 4; height: 44
+                    width: Math.min(desk.entries.length * 48 - 4, Math.max(48, desk.width - 140 - tray.width - (weather.visible ? weather.width + 10 : 0)))
+                    clip: true; boundsBehavior: Flickable.StopAtBounds
+                    model: desk.entries
+                    delegate: Hit {
+                        id: slot
+                        required property var modelData
+                        readonly property bool running: modelData.index >= 0
+                        readonly property bool focused: running && desk.shell.current === modelData.index
+                        readonly property var app: desk.appFor(modelData.key)
+                        width: 44; height: 44; on: focused
+                        onClicked: desk.press(modelData)
+                        onMenu: desk.menuKey = modelData.key
+                        ProgramIcon {
+                            visible: !!slot.app
+                            x: 6; y: 4; width: 32
+                            app: slot.app || Catalog.find("settings"); now: desk.shell.clock.now
+                        }
+                        Glyph { visible: !slot.app; anchors.centerIn: parent; width: 24; symbol: "monitor"; ink: "white" }
+                        Rectangle {
+                            visible: slot.running
+                            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 1 }
+                            width: slot.focused ? 18 : 6; height: 3; radius: 1.5
+                            color: slot.focused ? Theme.accent : "#b0ffffff"
+                            Behavior on width { SpringAnimation { spring: 4; damping: 0.3; epsilon: 0.1 } }
+                        }
+                        Rectangle {
+                            readonly property int count: desk.shell.badges[slot.modelData.key] || 0
+                            visible: count > 0 && Theme.options.badges
+                            x: parent.width - width; width: Math.max(16, badge.implicitWidth + 8); height: 16; radius: 8; color: "#ff453a"
+                            Label { id: badge; anchors.centerIn: parent; color: "white"; font.pixelSize: 10; text: parent.count }
+                        }
+                    }
+                }
+            }
 
         Row {
             id: tray
-            anchors.right: parent.right; anchors.rightMargin: 8; y: 8; spacing: 4
+            spacing: 4
             Hit {
                 height: 44; width: status.implicitWidth + 24; on: desk.quickOpen
                 onClicked: desk.toggleQuick()
@@ -450,7 +455,12 @@ Item {
                 }
             }
         }
+        }
     }
+
+    // Borde derecho de la barra: ahí se alinean los paneles.
+    readonly property real dockRight: taskbar.x + taskbar.width
+    Binding { target: desk.shell; property: "dockRight"; value: desk.dockRight }
 
     // Menú contextual: fijar y cerrar.
     GlassCard {

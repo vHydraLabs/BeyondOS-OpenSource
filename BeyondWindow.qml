@@ -20,7 +20,8 @@ Window {
             for (let i = running.count - 1; i >= 0; --i)
                 if (!allowed(running.get(i).appKey) && !running.get(i).client) running.remove(i)
     }
-    function allowed(key) { return !desktopMode || key === "settings" }
+    readonly property var desktopApps: ["clock", "weather", "calendar", "notes", "tasks", "settings"]
+    function allowed(key) { return !desktopMode || desktopApps.indexOf(key) >= 0 }
     width: startWide ? 1280 : 420; height: startWide ? 800 : 860
     minimumWidth: 320; minimumHeight: 420
     readonly property size clientSize: desktopMode && desktopStage.item ? desktopStage.item.clientSize : Qt.size(width, height - 66)
@@ -226,10 +227,12 @@ Window {
             }
         }
     }
+    readonly property string language: Theme.lang
+    onLanguageChanged: weather(wx.query || "")
     function weather(city) {
         weatherError = ""
         fetching = true
-        backend.fetchWeather(city)
+        backend.fetchWeather(city, Theme.lang)
     }
     property string hudKind: "volume"
     property real hudValue: 0
@@ -856,16 +859,22 @@ Window {
         }
     }
 
+    property real dockRight: 0
+    GlassTexture { id: networkBlur; scene: scene; reduction: 2.5 }
+    onWifiOpenChanged: if (wifiOpen && desktopMode) networkBlur.refresh()
     NetworkPanel {
         id: networks
         shell: win
-        width: win.desktopMode ? 400 : parent.width
-        height: win.desktopMode ? parent.height - 84 : parent.height - 66 - (win.wifiOpen ? keys.inset : 0)
+        width: win.desktopMode ? 372 : parent.width
+        height: win.desktopMode ? Math.min(540, parent.height - 108) : parent.height - 66 - (win.wifiOpen ? keys.inset : 0)
+        glass: win.desktopMode ? networkBlur : null
+        glassArea: Qt.vector4d(x / win.width, y / win.height, width / win.width, height / win.height)
         // Animate the open/closed state, not the position: resizing the window must never slide the panel.
         property real openness: win.wifiOpen ? 1 : 0
         Behavior on openness { NumberAnimation { duration: Motion.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.emphasized } }
-        y: win.desktopMode ? 0 : 36
-        x: win.desktopMode ? parent.width - (width + 12) * openness : parent.width * (1 - openness)
+        y: win.desktopMode ? parent.height - 84 - height + 40 * (1 - openness) : 36
+        x: win.desktopMode ? Math.max(12, (win.dockRight || parent.width - 12) - width) : parent.width * (1 - openness)
+        opacity: win.desktopMode ? openness : 1
         visible: openness > 0.001
         scale: 0.9 + 0.1 * openness
         transformOrigin: Item.Right

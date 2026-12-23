@@ -72,9 +72,10 @@ TTYPath=/dev/tty1
 StandardInput=tty
 StandardOutput=journal
 StandardError=journal
-Environment=QSG_RENDER_LOOP=threaded QSG_RHI_BACKEND=opengl QT_QPA_PLATFORM=eglfs QT_QPA_EGLFS_INTEGRATION=eglfs_kms XDG_SESSION_TYPE=wayland
+Environment=QSG_RENDER_LOOP=threaded QSG_RHI_BACKEND=opengl QSG_INFO=1 QT_QPA_PLATFORM=eglfs QT_QPA_EGLFS_INTEGRATION=eglfs_kms XDG_SESSION_TYPE=wayland
 ExecStart=/usr/bin/dbus-run-session /opt/beyond-env/bin/python /opt/beyondos/main.py
 Restart=on-failure
+Nice=-5
 
 [Install]
 WantedBy=multi-user.target

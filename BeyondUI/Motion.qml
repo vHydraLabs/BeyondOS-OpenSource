@@ -28,7 +28,9 @@ QtObject {
     readonly property bool reduced: intensity >= 2
     // Cuánto desplazan, escalan y giran las cosas respecto del diseño expresivo.
     readonly property real amount: [1, 0.6, 0.12, 0][intensity]
+    // En PC todo va un 50 % más rápido sobre la velocidad elegida.
     readonly property real speed: Math.max(0.5, Math.min(2, Theme.options.motionSpeed || 1))
+        * (Theme.shell && Theme.shell.desktopMode === true ? 1.5 : 1)
 
     // Calidad gráfica. En automático decide el equipo y, si los cuadros caen, baja sola.
     readonly property string qualitySetting: Theme.options.motionQuality || "auto"

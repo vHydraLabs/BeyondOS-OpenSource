@@ -6,6 +6,7 @@ FocusScope {
     property alias sheets: overlay.data
     property alias veil: veilSlot.data   // above the content, below the header; spans the backdrop bleed
     property alias background: base
+    property color fill: Theme.background
     property alias backdrop: backdropSlot.data
     property Flickable glassView: Theme.scrollView(body)
     property alias title: header.title
@@ -55,7 +56,7 @@ FocusScope {
         x: -page.depth * page.width * 0.07
         scale: 1 - page.depth * 0.036
 
-        Rectangle { anchors.fill: parent; color: Theme.background }
+        Rectangle { anchors.fill: parent; color: page.fill }
         Item { id: backdropSlot; anchors { fill: parent; topMargin: -page.backdropBleed; bottomMargin: -page.backdropBleedBottom } }
         MouseArea { anchors.fill: parent }
         Item {

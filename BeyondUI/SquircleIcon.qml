@@ -19,10 +19,10 @@ GlassCard {
     readonly property real backLuma: { const t = x + y + width; return Theme.lumaAt(icon) }
     readonly property real bright: crystal && backLuma >= 0 ? Math.max(0, Math.min(1, (backLuma * 0.67 - 0.55) / 0.3)) : 0
     readonly property color glyphInk: bright > 0.6 ? "#1c1f26" : "white"
-    // Default style over a dark wallpaper: pale tiles (white, silver) are darkened so they don't glare.
+    // Solo cristal y transparente se compensan sobre fondo oscuro; el estilo normal va siempre claro.
     // Sin muestra de brillo (aún no calculada) en tema oscuro se asume fondo oscuro, en vez de no hacer nada.
     readonly property real lumaNow: backLuma >= 0 ? backLuma : (Theme.light ? -1 : 0.3)
-    readonly property real dim: !dark && !night && lumaNow >= 0 ? Math.max(0, Math.min(1, (0.62 - lumaNow) / 0.3)) : 0
+    readonly property real dim: (crystal || clear) && lumaNow >= 0 ? Math.max(0, Math.min(1, (0.62 - lumaNow) / 0.3)) : 0
     function shade(c, alpha) {
         const f = 1 - 0.6 * dim * Math.max(0, Math.min(1, (c.hslLightness - 0.4) / 0.5))
         return Qt.rgba(c.r * f, c.g * f, c.b * f, alpha)

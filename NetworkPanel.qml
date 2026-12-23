@@ -6,6 +6,15 @@ AppPage {
     required property var shell
     property var picked
     property bool scanning: false
+    // En PC es una tarjeta de cristal: textura borrosa de lo que hay detrás.
+    property Item glass: null
+    property vector4d glassArea
+    fill: glass ? "transparent" : Theme.background
+    backdrop: GlassCard {
+        anchors.fill: parent; visible: !!network.glass
+        source: network.glass; sampleArea: network.glassArea
+        radius: 28; tint: "#c2141418"
+    }
     title: Theme.tr("Redes Wi-Fi")
     action: "arrow-clockwise"
     offset: list.offset

@@ -16,7 +16,8 @@ Item {
     property var places: Theme.load("desktopWindows", {})
     // En PC: los programas de Linux (Firefox primero) y Ajustes del sistema.
     readonly property var programs: shell.desktop.programs.slice().sort((a, b) => (/firefox/i.test(b.id) - /firefox/i.test(a.id)) || a.name.localeCompare(b.name))
-    readonly property var icons: programs.concat([Catalog.find("settings")])
+    readonly property var own: shell.desktopApps.map(key => Catalog.find(key))
+    readonly property var icons: programs.concat(own)
     function match(appId) {
         const id = (appId || "").toLowerCase()
         return id ? programs.find(p => p.id.toLowerCase() === id || p.id.toLowerCase().endsWith("." + id)) || null : null
@@ -331,7 +332,7 @@ Item {
                 }
             }
             Rectangle {
-                anchors.fill: parent; color: "transparent"; radius: frame.maximized ? 0 : 18
+                anchors.fill: parent; color: "transparent"; radius: frame.maximized || frame.client ? 0 : 18
                 border.color: frame.active ? "#4dffffff" : "#22ffffff"; border.width: 1
             }
             // Traer al frente sin quitarle el clic a la app.

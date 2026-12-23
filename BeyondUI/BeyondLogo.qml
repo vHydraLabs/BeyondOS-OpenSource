@@ -1,17 +1,17 @@
 import QtQuick
 
-// El logo de BeyondOS: la B del arranque con una chispa de cuatro puntas encima.
+// El logo de BeyondOS: la B del arranque en serif, con una chispa de cuatro puntas a la derecha.
 Item {
     id: logo
     property real size: 32
-    FontLoader { id: face; source: "../assets/fonts/boot/Outfit-BeyondBoot.ttf" }
+    FontLoader { id: face; source: "../assets/fonts/serif/InstrumentSerif-Regular.ttf" }
     width: size; height: size
     Accessible.name: "BeyondOS"
 
     Canvas {
         id: spark
-        width: Math.round(logo.size * 0.36); height: width
-        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.round(logo.size * 0.34); height: width
+        x: logo.size * 0.66; y: logo.size * 0.38
         readonly property color tint: Theme.accent
         onTintChanged: requestPaint()
         onWidthChanged: requestPaint()
@@ -31,13 +31,10 @@ Item {
         }
     }
     Text {
-        // La caja de la letra deja aire arriba; así queda justo bajo la chispa.
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: logo.size * 0.2
-        height: logo.size * 0.82
+        x: logo.size * 0.06; width: logo.size * 0.58; height: logo.size
         text: "B"; textFormat: Text.PlainText
         color: "white"
-        font.family: face.name; font.pixelSize: Math.round(logo.size * 0.82)
-        verticalAlignment: Text.AlignVCenter
+        font.family: face.name; font.pixelSize: Math.round(logo.size * 1.12)
+        horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
     }
 }

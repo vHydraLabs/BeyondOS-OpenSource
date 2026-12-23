@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """BeyondOS: aplicaciones, red, batería, clima y energía."""
 import configparser
+import fnmatch
 from functools import lru_cache
 import glob
 import http.client
@@ -36,6 +37,11 @@ from spotify_service import SpotifyService
 from threads import drain, enqueue
 
 SOCKET = "beyondos-0"
+# Entradas de sistema que solo ensucian el menú. No se desinstalan.
+CLUTTER = ("org.codeberg.dnkl.foot-server", "org.codeberg.dnkl.footclient", "org.xfce.mousepad-settings",
+    "pcmanfm-desktop-pref", "python3*", "org.gnome.epiphany", "org.kde.kdeconnect*", "avahi-discover",
+    "bssh", "bvnc", "qv4l2", "qvidcap", "htop", "vim", "lstopo", "nm-connection-editor", "software-properties*")
+APP_NAMES = {"org.codeberg.dnkl.foot": "Terminal"}
 NATIVE_EQUIVALENTS = {
     "org.gnome.calculator", "org.gnome.texteditor", "org.gnome.nautilus",
     "org.gnome.clocks", "org.gnome.weather", "org.gnome.music", "org.gnome.photos",
@@ -231,9 +237,11 @@ class Backend(QObject):
                 if hidden or e.get("Type") != "Application" or not e.get("Exec"):
                     continue
                 key = Path(path).stem
+                if any(fnmatch.fnmatchcase(key.lower(), pattern) for pattern in CLUTTER):
+                    continue
                 found[os.path.basename(path)] = {
                     "id": key, "native": key.lower() in NATIVE_EQUIVALENTS,
-                    "name": e.get("Name[es]", e.get("Name", "App")),
+                    "name": APP_NAMES.get(key, e.get("Name[es]", e.get("Name", "App"))),
                     "game": "Game" in e.get("Categories", "").split(";"),
                     "icon": e.get("Icon", ""), "exec": e["Exec"]}
         return sorted(found.values(), key=lambda a: a["name"].lower())
@@ -294,7 +302,7 @@ class Backend(QObject):
                     a = re.sub(r"%(.)", lambda m: "%" if m.group(1) == "%" else "", a)
                     if a:
                         args.append(a)
-                process = subprocess.Popen(args, env=env, start_new_session=True)
+                process = subprocess.Popen(args, env=env, start_new_session=True, cwd=str(Path.home()))
                 self._launched.emit(process)
             except (OSError, ValueError, IndexError):
                 self.message.emit("No se pudo abrir la aplicación.")
@@ -348,8 +356,8 @@ class Backend(QObject):
                 pass
         return ""
 
-    @pyqtSlot(str)
-    def fetchWeather(self, city):
+    @pyqtSlot(str, str)
+    def fetchWeather(self, city, lang="es"):
         if "--profile" in sys.argv:
             self.weatherFailed.emit("")
             return
@@ -359,11 +367,11 @@ class Backend(QObject):
         def work():
             try:
                 location = urllib.parse.quote(city.strip(), safe="")
-                with urllib.request.urlopen(f"https://wttr.in/{location}?format=j1&lang=es", timeout=12) as response:
+                with urllib.request.urlopen(f"https://wttr.in/{location}?format=j1&lang={lang}", timeout=12) as response:
                     data = json.load(response)
                 now = data["current_condition"][0]
                 area = data["nearest_area"][0]
-                desc = (now.get("lang_es") or now["weatherDesc"])[0]["value"].strip()
+                desc = (now.get("lang_" + lang) or now["weatherDesc"])[0]["value"].strip()
                 days = [{"date": day["date"], "min": int(day["mintempC"]), "max": int(day["maxtempC"]),
                          "code": day["hourly"][len(day["hourly"]) // 2]["weatherCode"]}
                         for day in data["weather"]]
