@@ -26,9 +26,9 @@ jobs:
         if: matrix.name == 'beyondos-pc-x64'
         continue-on-error: true
         run: |
-          xz -dk out/beyondos-pc-x64.img.xz
-          cp /usr/share/OVMF/OVMF_VARS_4M.fd out/vars.fd
-          (sleep 240; echo "screendump out/arranque.ppm"; sleep 5; echo quit) | sudo qemu-system-x86_64 -enable-kvm -m 4096 -smp 4 \
+          sudo xz -dk out/beyondos-pc-x64.img.xz
+          sudo cp /usr/share/OVMF/OVMF_VARS_4M.fd out/vars.fd
+          (sleep 300; echo "screendump out/arranque.ppm"; sleep 5; echo quit) | sudo qemu-system-x86_64 -enable-kvm -m 4096 -smp 4 \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=out/vars.fd \
             -drive file=out/beyondos-pc-x64.img,format=raw,snapshot=on -vga virtio -display none -monitor stdio
       - uses: actions/upload-artifact@v4
